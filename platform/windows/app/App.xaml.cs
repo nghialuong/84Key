@@ -266,8 +266,14 @@ public partial class App
         return menu;
     }
 
-    private static object? TickIf(bool selected) =>
-        selected ? new Wpf.Ui.Controls.SymbolIcon { Symbol = Wpf.Ui.Controls.SymbolRegular.Checkmark20 } : null;
+    // The unselected item keeps an invisible tick so both labels start at the
+    // same place.
+    private static object TickIf(bool selected) =>
+        new Wpf.Ui.Controls.SymbolIcon
+        {
+            Symbol = Wpf.Ui.Controls.SymbolRegular.Checkmark20,
+            Opacity = selected ? 1 : 0,
+        };
 
     public void ShowSettings() => ShowSettings(null);
 
