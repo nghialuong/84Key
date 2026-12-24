@@ -1,0 +1,76 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    84Key for Windows: the WPF tray application.
+
+    Build the native host first (it is a separate CMake project):
+      (see docs/BUILD.md)
+      cmake build of platform/windows, Release configuration
+    then:
+      dotnet publish platform/windows/app -c Release -r win-x64
+
+    Key84NativeDll may be set to point at a Key84Native.dll built elsewhere.
+  -->
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>Key84</AssemblyName>
+    <RootNamespace>Key84</RootNamespace>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>0.1.0</Version>
+    <Product>84Key</Product>
+    <AssemblyTitle>84Key</AssemblyTitle>
+    <Description>Bộ gõ tiếng Việt</Description>
+    <Company>84Key</Company>
+    <Copyright>GPLv3. Engine based on OpenKey by Mai Vu Tuyen.</Copyright>
+    <!-- Lets the project compile (not run) on macOS/Linux, for fast checks. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <SelfContained Condition="'$(RuntimeIdentifier)' != ''">true</SelfContained>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="WPF-UI" Version="4.3.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\app-256.png" />
+    <InternalsVisibleTo Include="Key84.Windows.Tests" />
+  </ItemGroup>
+
+  <!-- The dictionaries the engine loads at start, straight from core/data. -->
+  <ItemGroup>
+    <Content Include="..\..\..\core\data\english_words.dat" Link="data\english_words.dat" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\..\core\data\viet_telex.dat" Link="data\viet_telex.dat" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!--
+    Key84Native.dll for the architecture being built. Without a runtime
+    identifier (plain `dotnet build`) the machine's own architecture is used.
+  -->
+  <PropertyGroup>
+    <Key84NativeArch Condition="'$(RuntimeIdentifier)' == 'win-arm64'">ARM64</Key84NativeArch>
+    <Key84NativeArch Condition="'$(RuntimeIdentifier)' == 'win-x64'">x64</Key84NativeArch>
+    <Key84NativeArch Condition="'$(Key84NativeArch)' == '' And '$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)' == 'Arm64'">ARM64</Key84NativeArch>
+    <Key84NativeArch Condition="'$(Key84NativeArch)' == ''">x64</Key84NativeArch>
+    <Key84NativeDll Condition="'$(Key84NativeDll)' == ''">$(MSBuildThisFileDirectory)..\..\..\build\windows-$(Key84NativeArch)\Release\Key84Native.dll</Key84NativeDll>
+  </PropertyGroup>
+
+  <ItemGroup Condition="Exists('$(Key84NativeDll)')">
+    <Content Include="$(Key84NativeDll)" Link="Key84Native.dll" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <Target Name="WarnMissingNative" BeforeTargets="Build" Condition="!Exists('$(Key84NativeDll)') And '$(OS)' == 'Windows_NT'">
+    <Error Text="Key84Native.dll not found at $(Key84NativeDll). Build platform/windows with CMake first (see docs/BUILD.md), or pass -p:Key84NativeDll=path." />
+  </Target>
+
+</Project>
