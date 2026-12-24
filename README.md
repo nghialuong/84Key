@@ -14,7 +14,7 @@ Tên gọi "84Key" lấy cảm hứng từ mã vùng điện thoại quốc tế
 SwiftUI hiện đại trên thanh menu, bổ sung hai cải tiến nổi bật: tự động nhận
 diện từ tiếng Anh và sửa lỗi đặt dấu trong Spotlight.
 
-> Hiện chỉ hỗ trợ macOS. Windows và Linux sẽ được hỗ trợ trong tương lai.
+> Hỗ trợ macOS; bản Windows đang thử nghiệm. Linux sẽ được hỗ trợ trong tương lai.
 
 ## Tính năng
 
@@ -66,10 +66,17 @@ chọn *Kiểm tra cập nhật…* trong menu để kiểm tra ngay.
 > Nâng cao: bạn có thể tự build từ mã nguồn — xem mục **Building** ở phần tiếng
 > Anh bên dưới.
 
-### Windows / Linux
+### Windows (bản thử nghiệm)
 
-Chưa hỗ trợ — sẽ có trong tương lai. Engine gõ tiếng Việt đã viết bằng C++ độc
-lập nền tảng để chuẩn bị cho việc này.
+Bản Windows 10/11 (x64 và ARM64) đang ở giai đoạn thử nghiệm: dùng chung engine
+gõ với bản macOS, có biểu tượng ở khay hệ thống, cửa sổ Cài đặt và tự cập nhật.
+Bộ cài chưa được ký số nên Windows SmartScreen sẽ cảnh báo ở lần chạy đầu. Cách
+cài, các giới hạn đã biết và cách build xem ở
+[`docs/WINDOWS.md`](docs/WINDOWS.md).
+
+### Linux
+
+Chưa hỗ trợ — sẽ có trong tương lai.
 
 > Mã định danh ứng dụng (bundle id): `com.nghialuong.key84`.
 
@@ -104,7 +111,7 @@ the proven [OpenKey](https://github.com/tuyenvm/OpenKey) C++ typing engine and
 wraps it in a modern SwiftUI menu-bar app, adding two flagship improvements:
 automatic English-word detection and a Spotlight diacritic-placement fix.
 
-> macOS only for now. Windows and Linux are planned for the future.
+> macOS is supported; Windows is in beta. Linux is planned for the future.
 
 ## Features
 
@@ -158,10 +165,16 @@ pick *Kiểm tra cập nhật…* from the menu to check immediately.
 
 > Advanced: you can also build from source — see **Building** below.
 
-### Windows / Linux
+### Windows (beta)
 
-Not supported yet — planned for the future. The typing engine is already
-platform-independent C++ to make this possible.
+A Windows 10/11 build (x64 and ARM64) is in beta: the same typing engine as
+macOS, a tray icon, a Settings window and self-update. The installer is not
+code-signed, so Windows SmartScreen warns on first run. Installation, known
+limitations and build instructions are in [`docs/WINDOWS.md`](docs/WINDOWS.md).
+
+### Linux
+
+Not supported yet — planned for the future.
 
 > Bundle identifier: `com.nghialuong.key84`.
 
