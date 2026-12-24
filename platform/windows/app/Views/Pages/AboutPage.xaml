@@ -27,6 +27,11 @@
             </StackPanel>
         </c:SettingCard>
 
+        <c:SettingCard x:Name="AutoUpdateCard" Title="Tự động kiểm tra cập nhật"
+                       Description="Mỗi ngày một lần, 84Key hỏi GitHub xem có bản mới không. Đây là kết nối mạng duy nhất của 84Key; tắt đi thì 84Key không bao giờ tự kết nối mạng.">
+            <ui:ToggleSwitch IsChecked="{Binding AutoCheckUpdates}" />
+        </c:SettingCard>
+
         <TextBlock Style="{StaticResource SectionHeader}" Text="Liên kết" />
         <c:SettingCard Title="Mã nguồn">
             <ui:HyperlinkButton Padding="0" Content="github.com/nghialuong/84Key" NavigateUri="https://github.com/nghialuong/84Key" />

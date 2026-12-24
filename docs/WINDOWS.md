@@ -64,7 +64,8 @@ project's Releases page and run it. It installs for the current user only, to
 and desktop shortcut. Settings live separately in `%AppData%\84Key` and survive
 updates and reinstalls.
 
-**The installer is not code-signed.** On first run Windows SmartScreen shows
+**The installer is not code-signed** (see the
+[code signing policy](CODE_SIGNING_POLICY.md)). On first run Windows SmartScreen shows
 "Windows protected your PC": choose **More info**, then **Run anyway**. Some
 antivirus products are suspicious of any program that hooks the keyboard; 84Key
 is open source, and what its hook does is in `platform/windows/native/src`.

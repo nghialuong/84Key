@@ -40,6 +40,8 @@ diện từ tiếng Anh và sửa lỗi đặt dấu trong Spotlight.
 - **Không gửi dữ liệu thống kê.** 84Key không thu thập dữ liệu sử dụng.
 - **Không kết nối mạng khi gõ.** Những gì bạn gõ không bao giờ được gửi đi đâu.
 - **Không tài khoản, không theo dõi.**
+- **Kết nối mạng duy nhất** là để kiểm tra bản cập nhật; xem
+  [chính sách quyền riêng tư](docs/CODE_SIGNING_POLICY.md#privacy-policy).
 
 84Key cần quyền **Trợ năng (Accessibility)** của macOS để hoạt động, vì ứng
 dụng dùng `CGEvent` tap để đọc và thay thế văn bản khi bạn gõ. Quyền này chỉ
@@ -70,9 +72,11 @@ chọn *Kiểm tra cập nhật…* trong menu để kiểm tra ngay.
 
 Bản Windows 10/11 (x64 và ARM64) đang ở giai đoạn thử nghiệm: dùng chung engine
 gõ với bản macOS, có biểu tượng ở khay hệ thống, cửa sổ Cài đặt và tự cập nhật.
-Bộ cài chưa được ký số nên Windows SmartScreen sẽ cảnh báo ở lần chạy đầu. Cách
-cài, các giới hạn đã biết và cách build xem ở
-[`docs/WINDOWS.md`](docs/WINDOWS.md).
+Tải bộ cài ở trang [Releases](https://github.com/nghialuong/84Key/releases)
+(bản "84Key for Windows"). Bộ cài chưa được ký số nên Windows SmartScreen sẽ
+cảnh báo ở lần chạy đầu. Cách cài, các giới hạn đã biết và cách build xem ở
+[`docs/WINDOWS.md`](docs/WINDOWS.md); chính sách ký số và quyền riêng tư ở
+[`docs/CODE_SIGNING_POLICY.md`](docs/CODE_SIGNING_POLICY.md).
 
 ### Linux
 
@@ -133,11 +137,13 @@ automatic English-word detection and a Spotlight diacritic-placement fix.
 
 ## Privacy
 
-84Key is **100% local**. All keystroke processing happens on your Mac.
+84Key is **100% local**. All keystroke processing happens on your device.
 
 - **No telemetry.** 84Key collects no usage data or analytics.
 - **No network calls for typing.** Nothing you type is ever sent anywhere.
 - **No accounts, no tracking.**
+- **The only network access** is the update check; see the
+  [privacy policy](docs/CODE_SIGNING_POLICY.md#privacy-policy).
 
 84Key requires the macOS **Accessibility** permission to function, because it
 uses a `CGEvent` tap to read and replace text as you type. This permission is
@@ -169,8 +175,11 @@ pick *Kiểm tra cập nhật…* from the menu to check immediately.
 
 A Windows 10/11 build (x64 and ARM64) is in beta: the same typing engine as
 macOS, a tray icon, a Settings window and self-update. The installer is not
-code-signed, so Windows SmartScreen warns on first run. Installation, known
-limitations and build instructions are in [`docs/WINDOWS.md`](docs/WINDOWS.md).
+code-signed, so Windows SmartScreen warns on first run. Download the installer
+from the [Releases](https://github.com/nghialuong/84Key/releases) page ("84Key
+for Windows"). Installation, known limitations and build instructions are in
+[`docs/WINDOWS.md`](docs/WINDOWS.md); the
+[code signing policy](docs/CODE_SIGNING_POLICY.md) covers signing and privacy.
 
 ### Linux
 

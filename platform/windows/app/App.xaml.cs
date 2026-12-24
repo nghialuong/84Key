@@ -88,8 +88,15 @@ public partial class App
         Status = new StatusViewModel(Settings, Engine);
         Updates = new UpdateService { BeforeRestart = PrepareForReplacement };
 
-        // Trust what Windows will actually do at sign-in over what the file says.
-        Settings.RunOnStartup = StartupManager.IsEnabled();
+        // The setting is the user's choice; the registry entry is how Windows
+        // carries it out. Uninstalling removes the entry but keeps the settings,
+        // so after a reinstall put the entry back (this also refreshes the path
+        // if the program moved). With the setting off, an entry that exists
+        // anyway means the settings were reset: believe the entry.
+        if (Settings.RunOnStartup && Environment.ProcessPath is string self)
+            StartupManager.Apply(true, self);
+        else
+            Settings.RunOnStartup = StartupManager.IsEnabled();
 
         _tray = new TrayIcon { MenuFactory = BuildTrayMenu };
         _tray.Clicked += () => Settings.IsVietnamese = !Settings.IsVietnamese;
@@ -121,7 +128,7 @@ public partial class App
             updateTimer.Tick += async (_, _) =>
             {
                 updateTimer.Interval = TimeSpan.FromHours(24);
-                await Updates.CheckAsync();
+                if (Settings.AutoCheckUpdates) await Updates.CheckAsync();
             };
             updateTimer.Start();
         }

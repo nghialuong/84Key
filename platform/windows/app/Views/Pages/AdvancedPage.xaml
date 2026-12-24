@@ -10,7 +10,7 @@
 
         <TextBlock Style="{StaticResource SectionHeader}" Text="Quyền riêng tư" />
         <c:SettingCard Title="Xử lý hoàn toàn trên máy"
-                       Description="84Key không gửi và không lưu nội dung bạn gõ. Ứng dụng chỉ kết nối mạng để kiểm tra bản cập nhật trên GitHub." />
+                       Description="84Key không gửi và không lưu nội dung bạn gõ. Kết nối mạng duy nhất là để kiểm tra bản cập nhật trên GitHub, và có thể tắt ở mục Giới thiệu." />
 
         <TextBlock Style="{StaticResource SectionHeader}" Text="Chẩn đoán" />
         <c:SettingCard Title="Phiên bản">
