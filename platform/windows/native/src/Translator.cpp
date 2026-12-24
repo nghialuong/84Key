@@ -276,6 +276,16 @@ bool Translator::keyDown(const KeyPress& key, const TargetApp& app) {
 
         bool stepped = vSendKeyStepByStep != 0;
 
+        // The letters this correction deletes were typed by the user and are
+        // on their way to the application as ordinary key presses. Some text
+        // controls insert a typed letter asynchronously but act on Backspace at
+        // once, so a Backspace sent right behind a letter overtakes it and
+        // deletes the character before it instead. Give such an application a
+        // moment to catch up. The wait happens inside the keyboard hook, which
+        // holds back the user's next key meanwhile, so nothing new can arrive.
+        if (backspaces > 0 && app.settleBeforeCorrectionMs > 0)
+            _sink.pause(app.settleBeforeCorrectionMs);
+
         if (backspaces > 0 && backspaces < MAX_BUFF) {
             for (int i = 0; i < backspaces; i++) {
                 sendBackspace(app);

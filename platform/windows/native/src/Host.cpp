@@ -33,7 +33,7 @@ extern int vFixRecommendBrowser, vUseMacro, vUseMacroInEnglishMode, vAutoCapsMac
 extern int vUseSmartSwitchKey, vUpperCaseFirstChar, vTempOffSpelling, vAllowConsonantZFWJ;
 extern int vQuickStartConsonant, vQuickEndConsonant, vRememberCode, vOtherLanguage;
 extern int vTempOffOpenKey, vAutoDetectEnglish;
-extern int vSendKeyStepByStep, vFixWebContentEditor;
+extern int vSendKeyStepByStep, vFixWebContentEditor, vCorrectionSettleMs;
 
 namespace {
 
@@ -266,6 +266,7 @@ bool handleKey(const KBDLLHOOKSTRUCT* event, bool down) {
 
     TargetApp app;
     app.browser = g.foreground.browser;
+    app.settleBeforeCorrectionMs = vCorrectionSettleMs;
 
     bool consumed = g.translator.keyDown(press, app);
     if (consumed)
@@ -429,6 +430,7 @@ const Option kOptions[] = {
     {"vAllowConsonantZFWJ", &vAllowConsonantZFWJ}, {"vQuickStartConsonant", &vQuickStartConsonant},
     {"vQuickEndConsonant", &vQuickEndConsonant}, {"vAutoDetectEnglish", &vAutoDetectEnglish},
     {"vSendKeyStepByStep", &vSendKeyStepByStep}, {"vFixWebContentEditor", &vFixWebContentEditor},
+    {"vCorrectionSettleMs", &vCorrectionSettleMs},
 };
 
 int* findOption(const char* name) {

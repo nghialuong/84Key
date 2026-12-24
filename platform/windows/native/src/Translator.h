@@ -57,6 +57,9 @@ struct TargetApp {
     // With a combining code table (Unicode Compound), one Backspace in this app
     // already removes the base letter together with its mark.
     bool deletesWholeCluster = false;
+    // Milliseconds to wait before a correction, for applications that apply a
+    // typed letter later than they apply a Backspace (see vCorrectionSettleMs).
+    int settleBeforeCorrectionMs = 0;
 };
 
 class Translator {
