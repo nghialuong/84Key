@@ -42,6 +42,15 @@ shown under Settings → Nâng cao.
   so, and resumes when you switch away. It never runs elevated itself.
 - **Password fields.** Win32 password boxes are passed through untouched. Web
   and UWP password fields are not detected.
+- **Windows 11 Notepad with spell check on.** Notepad's built-in spell check
+  interferes with the corrections 84Key sends: letters go missing or are
+  doubled, intermittently, at any typing speed. Measured on Windows 11 24H2
+  (2026-12): default sending 0/4 sentences correct, step-by-step 1/4,
+  select-and-overwrite 0/5; with Notepad's spell check switched off, 3/3.
+  Neither waiting before a correction nor after it helps. Until there is a
+  real fix: Notepad ⚙ → Spelling → turn **Spell check** off. Notepad's
+  **Autocorrect** separately rewrites Vietnamese words it takes for English
+  typos ("gõ" becomes "go"), whatever input method typed them.
 - **Other Vietnamese input methods.** UniKey, EVKey, OpenKey, or a Vietnamese
   Windows keyboard running at the same time double every diacritic. 84Key
   detects and warns; it does not try to cooperate.
