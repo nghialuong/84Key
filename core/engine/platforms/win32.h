@@ -77,12 +77,18 @@
 #define KEY_RIGHT_SHIFT                         161
 #define KEY_DOT                                 VK_OEM_PERIOD
 
-#define KEY_BACKQUOTE                           220
+// 84Key: the three keys below were rotated in the header inherited from
+// OpenKey (backquote 220, backslash 222, quote 192). Those are VK_OEM_5,
+// VK_OEM_7 and VK_OEM_3: the backslash, quote and backquote keys. The engine
+// uses these codes to turn a key back into a character, so whenever it retyped
+// one of them (restoring a word at a word break) the wrong character came out:
+// "C:\Users\name" was typed as "C:\Users`name".
+#define KEY_BACKQUOTE                           VK_OEM_3   // 192  ` ~
 #define KEY_MINUS                               189
 #define KEY_EQUALS                              187
-#define KEY_BACK_SLASH                          222
+#define KEY_BACK_SLASH                          VK_OEM_5   // 220  \ |
 #define KEY_SEMICOLON                           186
-#define KEY_QUOTE                               192
+#define KEY_QUOTE                               VK_OEM_7   // 222  ' "
 #define KEY_COMMA                               VK_OEM_COMMA
 #define KEY_SLASH                               191
 
