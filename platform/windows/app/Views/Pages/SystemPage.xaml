@@ -14,12 +14,11 @@
             <ui:ToggleSwitch IsChecked="{Binding RunOnStartup}" AutomationProperties.Name="Khởi động 84Key khi đăng nhập" />
         </c:SettingCard>
 
-        <TextBlock Style="{StaticResource SectionHeader}" Text="Chuyển ngôn ngữ" />
-        <c:SettingCard Title="Bằng chuột" Description="Bấm biểu tượng V / E của 84Key ở khay hệ thống.">
-            <TextBlock Style="{StaticResource ValueText}" Text="Một lần bấm" />
-        </c:SettingCard>
-        <c:SettingCard Title="Phím tắt chuyển nhanh" Description="Bấm vào ô rồi nhấn tổ hợp phím mới.">
+        <TextBlock Style="{StaticResource SectionHeader}" Text="Chuyển Việt/Anh" />
+        <c:SettingCard Title="Phím tắt chuyển Việt/Anh" Description="Bấm vào ô rồi nhấn tổ hợp phím mới.">
             <c:ShortcutRecorder Value="{Binding SwitchKeyValue}" RecordingChanged="OnRecordingChanged" />
         </c:SettingCard>
+        <TextBlock Style="{StaticResource Footnote}"
+                   Text="Bạn cũng có thể bấm biểu tượng V/E của 84Key ở khay hệ thống (cạnh đồng hồ) để chuyển." />
     </StackPanel>
 </Page>

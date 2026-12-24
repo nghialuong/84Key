@@ -4,7 +4,7 @@
                  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
                  xmlns:pages="clr-namespace:Key84.Views.Pages"
                  Title="Cài đặt 84Key"
-                 Width="960" Height="680" MinWidth="720" MinHeight="480"
+                 Width="960" Height="680" MinWidth="820" MinHeight="520"
                  WindowStartupLocation="CenterScreen"
                  ExtendsContentIntoTitleBar="True"
                  WindowBackdropType="Mica"
@@ -46,7 +46,7 @@
                     <ui:NavigationViewItem.Icon><ui:SymbolIcon Symbol="Settings24" /></ui:NavigationViewItem.Icon>
                 </ui:NavigationViewItem>
                 <ui:NavigationViewItem Content="Phím tắt" TargetPageType="{x:Type pages:ShortcutsPage}">
-                    <ui:NavigationViewItem.Icon><ui:SymbolIcon Symbol="KeyCommand24" /></ui:NavigationViewItem.Icon>
+                    <ui:NavigationViewItem.Icon><ui:SymbolIcon Symbol="KeyMultiple24" /></ui:NavigationViewItem.Icon>
                 </ui:NavigationViewItem>
                 <ui:NavigationViewItem Content="Nâng cao" TargetPageType="{x:Type pages:AdvancedPage}">
                     <ui:NavigationViewItem.Icon><ui:SymbolIcon Symbol="Options24" /></ui:NavigationViewItem.Icon>

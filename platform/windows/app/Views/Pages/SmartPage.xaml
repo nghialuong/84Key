@@ -8,10 +8,10 @@
         <TextBlock Style="{StaticResource PageTitle}" Text="Tính năng thông minh" />
         <TextBlock Style="{StaticResource PageSubtitle}" Text="Để 84Key tự xử lý những tình huống thường gặp." />
         <TextBlock Style="{StaticResource SectionHeader}" Text="Tự động" />
-        <c:SettingCard Title="Tự động nhận diện tiếng Anh" Description="Bỏ qua việc bỏ dấu khi gõ từ tiếng Anh trong kiểu Telex, không cần chuyển chế độ.">
+        <c:SettingCard Title="Tự động nhận diện tiếng Anh" Description="Không bỏ dấu khi bạn gõ một từ tiếng Anh, không cần chuyển sang tiếng Anh. Chỉ áp dụng cho kiểu gõ Telex." IsEnabled="{Binding IsTelex}">
             <ui:ToggleSwitch IsChecked="{Binding AutoDetectEnglish}" AutomationProperties.Name="Tự động nhận diện tiếng Anh" />
         </c:SettingCard>
-        <c:SettingCard Title="Phím chuyển thông minh" Description="Ghi nhớ VI/EN theo từng ứng dụng.">
+        <c:SettingCard Title="Phím chuyển thông minh" Description="Ghi nhớ Việt/Anh theo từng ứng dụng.">
             <ui:ToggleSwitch IsChecked="{Binding SmartSwitchKey}" AutomationProperties.Name="Phím chuyển thông minh" />
         </c:SettingCard>
     </StackPanel>

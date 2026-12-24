@@ -9,22 +9,20 @@
         <TextBlock Style="{StaticResource PageSubtitle}" Text="Quyền riêng tư và công cụ chẩn đoán." />
 
         <TextBlock Style="{StaticResource SectionHeader}" Text="Quyền riêng tư" />
-        <c:SettingCard Title="Xử lý cục bộ"
-                       Description="84Key xử lý gõ hoàn toàn trên thiết bị, không gửi và không lưu nội dung bạn gõ.">
-            <TextBlock Style="{StaticResource ValueText}" Text="Bật" />
-        </c:SettingCard>
+        <c:SettingCard Title="Xử lý hoàn toàn trên máy"
+                       Description="84Key không gửi và không lưu nội dung bạn gõ. Ứng dụng không kết nối mạng khi bạn gõ." />
 
         <TextBlock Style="{StaticResource SectionHeader}" Text="Chẩn đoán" />
         <c:SettingCard Title="Phiên bản">
             <TextBlock x:Name="VersionText" Style="{StaticResource ValueText}" />
         </c:SettingCard>
         <c:SettingCard x:Name="HookCard" Title="Bộ bắt phím">
-            <ui:Button Content="Làm mới" Click="OnRefresh" />
+            <ui:Button Content="Làm mới" Click="OnRefresh" AutomationProperties.Name="Làm mới thông tin bộ bắt phím" />
         </c:SettingCard>
         <c:SettingCard Title="Thư mục dữ liệu" Description="Nơi lưu tệp cài đặt của 84Key.">
             <ui:Button Content="Mở thư mục" Click="OnOpenFolder" />
         </c:SettingCard>
-        <c:SettingCard Title="Khởi động lại 84Key" Description="Thử cách này nếu gõ tiếng Việt ngừng hoạt động.">
+        <c:SettingCard Title="Khởi động lại 84Key" Description="Thử cách này nếu gõ tiếng Việt ngừng hoạt động. Cài đặt sẽ mở lại ở trang này.">
             <ui:Button Content="Khởi động lại" Click="OnRestart" />
         </c:SettingCard>
     </StackPanel>

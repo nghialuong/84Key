@@ -37,8 +37,7 @@ public partial class CompatibilityPage
         {
             var remove = new Button { Content = "Xoá", Tag = exe };
             AutomationProperties.SetName(remove, "Xoá " + exe);
-            remove.Click += (sender, _) =>
-                _settings.SetExcludedApps(_settings.ExcludedApps.Where(a => a != (string)((Button)sender).Tag));
+            remove.Click += OnRemove;
             ExcludedList.Children.Add(new SettingCard { Title = exe, Content = remove });
         }
         EmptyText.Visibility = _settings.ExcludedApps.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -52,8 +51,24 @@ public partial class CompatibilityPage
         {
             CurrentAppCard.Description = last;
             AddCurrentButton.Content = "Tắt 84Key cho ứng dụng này";
+            AutomationProperties.SetName(AddCurrentButton, "Tắt 84Key cho " + last);
             AddCurrentButton.Tag = last;
         }
+    }
+
+    private void Say(string message)
+    {
+        FeedbackText.Text = message;
+        FeedbackText.Visibility = message.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    private void OnRemove(object sender, RoutedEventArgs e)
+    {
+        string exe = (string)((Button)sender).Tag;
+        _settings.SetExcludedApps(_settings.ExcludedApps.Where(a => a != exe));
+        Say($"Đã xoá {exe}. 84Key hoạt động lại trong ứng dụng này.");
+        // The row that had focus is gone; put focus somewhere predictable.
+        ExeBox.Focus();
     }
 
     private void OnAdd(object sender, RoutedEventArgs e) => AddFromBox();
@@ -69,15 +84,38 @@ public partial class CompatibilityPage
 
     private void AddFromBox()
     {
-        string exe = AppSettings.NormalizeExe(ExeBox.Text);
-        if (exe.Length == 0) return;
-        _settings.SetExcludedApps(_settings.ExcludedApps.Append(exe));
-        ExeBox.Text = string.Empty;
+        if (string.IsNullOrWhiteSpace(ExeBox.Text))
+        {
+            Say("Hãy nhập tên tệp chạy, ví dụ game.exe.");
+            ExeBox.Focus();
+            return;
+        }
+        if (Add(AppSettings.NormalizeExe(ExeBox.Text)))
+            ExeBox.Text = string.Empty;
+        ExeBox.Focus();
     }
 
     private void OnAddCurrent(object sender, RoutedEventArgs e)
     {
-        if (AddCurrentButton.Tag is string exe)
-            _settings.SetExcludedApps(_settings.ExcludedApps.Append(exe));
+        if (AddCurrentButton.Tag is string exe && Add(exe))
+            ExeBox.Focus();
+    }
+
+    /// <summary>Add one name and say what happened. Returns false if nothing was added.</summary>
+    private bool Add(string exe)
+    {
+        if (exe.Length == 0)
+        {
+            Say("Tên không hợp lệ. Chỉ nhập tên tệp, ví dụ game.exe.");
+            return false;
+        }
+        if (_settings.ExcludedApps.Contains(exe))
+        {
+            Say($"{exe} đã có trong danh sách.");
+            return false;
+        }
+        _settings.SetExcludedApps(_settings.ExcludedApps.Append(exe));
+        Say($"Đã thêm {exe}. 84Key sẽ không can thiệp trong ứng dụng này.");
+        return true;
     }
 }

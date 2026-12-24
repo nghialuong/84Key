@@ -19,24 +19,26 @@
         </c:SettingCard>
 
         <TextBlock Style="{StaticResource SectionHeader}" Text="Ứng dụng không dùng 84Key" />
-        <TextBlock Style="{StaticResource Footnote}" Margin="2,0,0,8"
+        <TextBlock Style="{StaticResource Footnote}" Margin="0,0,0,8"
                    Text="Trong các ứng dụng dưới đây 84Key không can thiệp vào phím gõ. Dùng khi một ứng dụng (trò chơi, phần mềm chuyên dụng) hoạt động sai với bộ gõ." />
-        <c:SettingCard Title="Thêm ứng dụng" Description="Tên tệp chạy, ví dụ game.exe.">
+        <c:SettingCard Title="Thêm theo tên tệp chạy">
             <StackPanel Orientation="Horizontal">
-                <ui:TextBox x:Name="ExeBox" Width="180" PlaceholderText="game.exe"
+                <ui:TextBox x:Name="ExeBox" Width="180" PlaceholderText="ví dụ: game.exe"
                             AutomationProperties.Name="Tên tệp chạy của ứng dụng" KeyDown="OnExeBoxKeyDown" />
                 <ui:Button Margin="8,0,0,0" Content="Thêm" Appearance="Primary" Click="OnAdd" />
             </StackPanel>
         </c:SettingCard>
-        <c:SettingCard x:Name="CurrentAppCard" Title="Ứng dụng vừa dùng" Visibility="Collapsed">
+        <c:SettingCard x:Name="CurrentAppCard" Title="Ứng dụng bạn vừa dùng" Visibility="Collapsed">
             <ui:Button x:Name="AddCurrentButton" Click="OnAddCurrent" />
         </c:SettingCard>
-        <TextBlock x:Name="EmptyText" Style="{StaticResource Footnote}" Margin="2,8,0,0"
+        <TextBlock x:Name="FeedbackText" Style="{StaticResource Footnote}" Margin="0,2,0,6" Visibility="Collapsed"
+                   AutomationProperties.LiveSetting="Polite" />
+        <TextBlock x:Name="EmptyText" Style="{StaticResource Footnote}" Margin="0,8,0,0"
                    Text="Chưa có ứng dụng nào: 84Key đang hoạt động trong mọi ứng dụng." />
         <StackPanel x:Name="ExcludedList" />
 
         <TextBlock Style="{StaticResource SectionHeader}" Text="Ứng dụng chạy quyền Administrator" />
-        <TextBlock Style="{StaticResource Footnote}" Margin="2,0,0,0"
+        <TextBlock Style="{StaticResource Footnote}" Margin="0"
                    Text="Windows không chuyển phím gõ trong cửa sổ chạy với quyền Administrator (ví dụ Task Manager, Terminal mở bằng “Run as administrator”) cho ứng dụng thường. Trong các cửa sổ đó 84Key tạm dừng và tự hoạt động lại khi bạn chuyển sang ứng dụng khác." />
     </StackPanel>
 </Page>

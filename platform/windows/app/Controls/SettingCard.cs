@@ -1,25 +1,27 @@
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
-using Wpf.Ui.Controls;
-using TextBlock = System.Windows.Controls.TextBlock;
 
 namespace Key84.Controls;
 
 /// <summary>
 /// One row of a settings page, laid out like a row in Windows 11 Settings: a
 /// title with an optional one-line explanation on the left, the control on the
-/// right. It is WPF-UI's CardControl with the header built from two strings, so
-/// every row on every page gets the same typography and spacing.
+/// right (the row's content). The look comes from the SettingCard style in
+/// App.xaml.
+///
+/// The row itself is not interactive: it is a plain container, not a button,
+/// so it has no hover or pressed state and is not announced as a control. The
+/// control inside it is given the row's title and explanation as its
+/// accessible name and help text unless it sets its own.
 /// </summary>
-public class SettingCard : CardControl
+public class SettingCard : ContentControl
 {
     public static readonly DependencyProperty TitleProperty = DependencyProperty.Register(
-        nameof(Title), typeof(string), typeof(SettingCard), new PropertyMetadata(string.Empty));
+        nameof(Title), typeof(string), typeof(SettingCard), new PropertyMetadata(string.Empty, OnTextChanged));
 
     public static readonly DependencyProperty DescriptionProperty = DependencyProperty.Register(
-        nameof(Description), typeof(string), typeof(SettingCard), new PropertyMetadata(string.Empty, OnDescriptionChanged));
-
-    private readonly TextBlock _description;
+        nameof(Description), typeof(string), typeof(SettingCard), new PropertyMetadata(string.Empty, OnTextChanged));
 
     public string Title
     {
@@ -35,36 +37,30 @@ public class SettingCard : CardControl
 
     public SettingCard()
     {
-        // A derived type does not pick up the implicit style of its base.
-        SetResourceReference(StyleProperty, typeof(CardControl));
-        Margin = new Thickness(0, 0, 0, 4);
         Focusable = false;
         IsTabStop = false;
-
-        var title = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 14 };
-        title.SetBinding(TextBlock.TextProperty, new System.Windows.Data.Binding(nameof(Title)) { Source = this });
-
-        _description = new TextBlock
-        {
-            TextWrapping = TextWrapping.Wrap,
-            FontSize = 12,
-            Margin = new Thickness(0, 2, 0, 0),
-            Visibility = Visibility.Collapsed,
-        };
-        _description.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorSecondaryBrush");
-        _description.SetBinding(TextBlock.TextProperty, new System.Windows.Data.Binding(nameof(Description)) { Source = this });
-
-        var header = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 16, 0) };
-        header.Children.Add(title);
-        header.Children.Add(_description);
-        Header = header;
     }
 
-    private static void OnDescriptionChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    protected override void OnContentChanged(object oldContent, object newContent)
     {
-        var card = (SettingCard)d;
-        card._description.Visibility = string.IsNullOrEmpty(e.NewValue as string)
-            ? Visibility.Collapsed
-            : Visibility.Visible;
+        base.OnContentChanged(oldContent, newContent);
+        DescribeContent();
     }
+
+    private static void OnTextChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
+        ((SettingCard)d).DescribeContent();
+
+    private void DescribeContent()
+    {
+        if (Content is not DependencyObject control || Content is Panel || Content is TextBlock) return;
+        if (control.ReadLocalValue(AutomationProperties.NameProperty) == DependencyProperty.UnsetValue ||
+            (string)control.GetValue(AutomationProperties.NameProperty) == _lastName)
+        {
+            _lastName = Title;
+            AutomationProperties.SetName(control, Title);
+        }
+        AutomationProperties.SetHelpText(control, Description ?? string.Empty);
+    }
+
+    private string? _lastName;
 }

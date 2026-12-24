@@ -15,7 +15,11 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <ui:TitleBar Grid.Row="0" Title="84Key" ShowMaximize="False" ShowMinimize="False" />
+        <ui:TitleBar Grid.Row="0" Title="Chào mừng đến với 84Key" ShowMaximize="False" ShowMinimize="False">
+            <ui:TitleBar.Icon>
+                <ui:ImageIcon Source="/Assets/app-256.png" />
+            </ui:TitleBar.Icon>
+        </ui:TitleBar>
 
         <StackPanel Grid.Row="1" Margin="32,8,32,28">
             <StackPanel Orientation="Horizontal">
@@ -27,11 +31,10 @@
                 </StackPanel>
             </StackPanel>
 
-            <TextBlock Margin="0,20,0,12" FontSize="14" TextWrapping="Wrap"
-                       Foreground="{DynamicResource TextFillColorPrimaryBrush}"
-                       Text="84Key đã sẵn sàng: bạn có thể gõ tiếng Việt kiểu Telex ngay trong mọi ứng dụng. 84Key không gửi và không lưu nội dung bạn gõ." />
-
             <StackPanel x:Name="StatusPanel">
+                <TextBlock Margin="0,20,0,12" FontSize="14" TextWrapping="Wrap"
+                           Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                           Text="{Binding WelcomeText}" />
                 <ui:InfoBar Margin="0,0,0,8" IsClosable="False" Severity="Error"
                             Title="84Key chưa hoạt động"
                             Message="{Binding EngineError}"
@@ -40,14 +43,17 @@
                             Title="Hãy tắt bộ gõ tiếng Việt khác"
                             Message="{Binding ConflictMessage}"
                             IsOpen="{Binding HasConflict, Mode=OneWay}" />
+                <ui:HyperlinkButton Margin="0,-4,0,8" Padding="0" Content="Mở cài đặt ngôn ngữ của Windows"
+                                    NavigateUri="ms-settings:regionlanguage"
+                                    Visibility="{Binding WindowsKeyboardConflict, Converter={StaticResource BoolToVisibility}}" />
             </StackPanel>
 
-            <c:SettingCard Title="Chuyển Việt / Anh"
-                           Description="Nhấn phím tắt, hoặc bấm biểu tượng V / E ở khay hệ thống (cạnh đồng hồ).">
+            <c:SettingCard Title="Chuyển Việt/Anh"
+                           Description="Nhấn phím tắt, hoặc bấm biểu tượng V/E ở khay hệ thống (cạnh đồng hồ).">
                 <TextBlock Style="{StaticResource ValueText}" Text="{Binding SwitchKeyText}" />
             </c:SettingCard>
             <c:SettingCard Title="Tự động nhận diện tiếng Anh"
-                           Description="Gõ “code”, “project” mà không cần chuyển chế độ.">
+                           Description="Gõ “code”, “project” mà không cần chuyển sang tiếng Anh.">
                 <ui:ToggleSwitch IsChecked="{Binding AutoDetectEnglish}" AutomationProperties.Name="Tự động nhận diện tiếng Anh" />
             </c:SettingCard>
             <c:SettingCard Title="Khởi động 84Key khi đăng nhập"

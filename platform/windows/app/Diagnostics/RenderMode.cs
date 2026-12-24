@@ -75,10 +75,27 @@ internal static class RenderMode
             Capture(window, Path.Combine(folder, $"{tag}-settings-01-overview-english.png"), log);
             app.Settings.IsVietnamese = true;
 
-            app.Settings.SetExcludedApps(new[] { "game.exe", "ung-dung-ngan-hang-ten-rat-dai.exe" });
+            // "The app you were just in" offer, as a user arriving from Zalo sees it.
+            app.LastForeignApp = "zalo.exe";
+            window.ShowPage(typeof(InputPage));
+            await Settle();
             window.ShowPage(typeof(CompatibilityPage));
             await Settle();
+            Capture(window, Path.Combine(folder, $"{tag}-settings-05-compatibility-offer.png"), log);
+            app.LastForeignApp = string.Empty;
+
+            app.Settings.SetExcludedApps(new[] { "game.exe", "ung-dung-ngan-hang-ten-rat-dai.exe" });
+            await Settle();
             Capture(window, Path.Combine(folder, $"{tag}-settings-05-compatibility-list.png"), log);
+
+            // VNI selected: the Telex-only options must read as unavailable.
+            app.Settings.InputType = 1;
+            window.ShowPage(typeof(VietnamesePage));
+            await Settle();
+            if (SettingsWindow.FindScrollViewer(window) is { } vniScroller) vniScroller.ScrollToEnd();
+            await Settle();
+            Capture(window, Path.Combine(folder, $"{tag}-settings-03-vietnamese-vni-end.png"), log);
+            app.Settings.InputType = 0;
 
             window.ShowPage(typeof(ShortcutsPage));
             await Settle();
@@ -94,13 +111,14 @@ internal static class RenderMode
             // The narrowest the window goes: nothing may be cut off there either.
             window.Width = window.MinWidth;
             window.Height = window.MinHeight;
-            foreach ((string name, Type page) in new[] { Pages[0], Pages[2], Pages[4] })
+            app.LastForeignApp = "zalo.exe";
+            foreach ((string name, Type page) in new[] { Pages[0], Pages[2], Pages[4], Pages[8] })
             {
                 window.ShowPage(page);
                 await Settle();
                 Capture(window, Path.Combine(folder, $"{tag}-settings-{name}-minsize.png"), log);
                 // And the end of the page must be reachable by scrolling.
-                if (FindDescendant<System.Windows.Controls.ScrollViewer>(window, v => v.ScrollableHeight > 0) is { } scroller)
+                if (SettingsWindow.FindScrollViewer(window) is { ScrollableHeight: > 0 } scroller)
                 {
                     scroller.ScrollToEnd();
                     await Settle();

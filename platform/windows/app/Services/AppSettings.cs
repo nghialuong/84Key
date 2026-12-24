@@ -95,7 +95,27 @@ public sealed class AppSettings : INotifyPropertyChanged
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsEnglish)));
     }
 
-    public int InputType { get => Get("vInputType"); set => Set("vInputType", value); }
+    public int InputType
+    {
+        get => Get("vInputType");
+        set
+        {
+            Set("vInputType", value);
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsTelex)));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(InputTypeName)));
+        }
+    }
+
+    /// <summary>Telex or one of its simplified forms: the Telex-only options apply.</summary>
+    public bool IsTelex => InputType != 1;
+
+    public string InputTypeName => InputType switch
+    {
+        1 => "VNI",
+        2 => "Simple Telex 1",
+        3 => "Simple Telex 2",
+        _ => "Telex",
+    };
     public int CodeTable { get => Get("vCodeTable"); set => Set("vCodeTable", value); }
     public bool FreeMark { get => Get("vFreeMark") != 0; set => Set("vFreeMark", value ? 1 : 0); }
     public bool CheckSpelling { get => Get("vCheckSpelling") != 0; set => Set("vCheckSpelling", value ? 1 : 0); }

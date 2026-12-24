@@ -26,9 +26,11 @@ public partial class AdvancedPage
             return;
         }
         var stats = engine.GetStats();
+        var vietnamese = System.Globalization.CultureInfo.GetCultureInfo("vi-VN");
+        string slowest = (stats.SlowestCallbackUs / 1000.0).ToString("0.0", vietnamese);
         HookCard.Description =
-            $"Đang hoạt động. Xử lý chậm nhất {stats.SlowestCallbackUs / 1000.0:0.0} ms, " +
-            $"cài lại {stats.HookReinstalls} lần kể từ khi mở 84Key.";
+            $"Đang hoạt động. Lần xử lý phím chậm nhất: {slowest} ms. " +
+            $"Tự khôi phục {stats.HookReinstalls} lần kể từ khi mở 84Key.";
     }
 
     private void OnRefresh(object sender, RoutedEventArgs e) => ShowHookHealth();

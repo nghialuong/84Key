@@ -30,6 +30,15 @@ public sealed class StatusViewModel : INotifyPropertyChanged
     public string LanguageTitle => _settings.IsVietnamese ? "Tiếng Việt đang bật" : "Tiếng Việt đang tắt";
     public string ToggleLabel => _settings.IsVietnamese ? "Chuyển sang tiếng Anh" : "Chuyển sang tiếng Việt";
 
+    /// <summary>First line of the welcome window; says "ready" only when it is.</summary>
+    public string WelcomeText => HasEngineError
+        ? "84Key đã được cài nhưng chưa gõ được. Xem thông báo bên dưới."
+        : $"84Key đã sẵn sàng: bạn có thể gõ tiếng Việt kiểu {_settings.InputTypeName} ngay trong mọi ứng dụng. " +
+          "84Key không gửi và không lưu nội dung bạn gõ.";
+
+    /// <summary>The Windows keyboard itself is Vietnamese; the fix is in Windows settings.</summary>
+    public bool WindowsKeyboardConflict { get; private set; }
+
     /// <summary>One line for the tray tooltip.</summary>
     public string Tooltip
     {
@@ -38,7 +47,7 @@ public sealed class StatusViewModel : INotifyPropertyChanged
             if (!_engine.IsRunning) return "84Key — chưa hoạt động";
             if (IsPausedElevated) return "84Key — tạm dừng trong ứng dụng chạy quyền Administrator";
             if (IsPausedExcluded) return "84Key — tắt cho ứng dụng này";
-            return _settings.IsVietnamese ? "84Key — Tiếng Việt" : "84Key — English";
+            return _settings.IsVietnamese ? "84Key — Tiếng Việt" : "84Key — Tiếng Anh";
         }
     }
 
@@ -81,10 +90,12 @@ public sealed class StatusViewModel : INotifyPropertyChanged
 
     public void RefreshConflicts()
     {
+        bool keyboard = SimulatedConflict is not null || ConflictDetector.IsWindowsKeyboardVietnamese();
         string? message = SimulatedConflict ?? ConflictDetector.Describe(
-            ConflictDetector.RunningInputMethods(), ConflictDetector.IsWindowsKeyboardVietnamese());
-        if (message == ConflictMessage) return;
+            ConflictDetector.RunningInputMethods(), keyboard);
+        if (message == ConflictMessage && keyboard == WindowsKeyboardConflict) return;
         ConflictMessage = message;
+        WindowsKeyboardConflict = keyboard && message is not null;
         RaiseAll();
     }
 

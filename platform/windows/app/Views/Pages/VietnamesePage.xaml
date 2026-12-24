@@ -7,34 +7,40 @@
     <StackPanel Style="{StaticResource PageRoot}">
         <TextBlock Style="{StaticResource PageTitle}" Text="Gõ tiếng Việt" />
         <TextBlock Style="{StaticResource PageSubtitle}" Text="Tinh chỉnh cách đặt dấu và gõ tắt tiếng Việt." />
+
         <TextBlock Style="{StaticResource SectionHeader}" Text="Chính tả" />
-        <c:SettingCard Title="Kiểm tra chính tả">
-            <ui:ToggleSwitch IsChecked="{Binding CheckSpelling}" AutomationProperties.Name="Kiểm tra chính tả" />
+        <c:SettingCard Title="Kiểm tra chính tả" Description="Chỉ bỏ dấu khi các chữ đã gõ tạo thành âm tiết tiếng Việt hợp lệ.">
+            <ui:ToggleSwitch IsChecked="{Binding CheckSpelling}" />
         </c:SettingCard>
-        <c:SettingCard Title="Chính tả hiện đại (oà, uý)">
-            <ui:ToggleSwitch IsChecked="{Binding ModernOrthography}" AutomationProperties.Name="Chính tả hiện đại (oà, uý)" />
+        <c:SettingCard Title="Khôi phục từ nếu sai chính tả" Description="Trả lại đúng các phím đã gõ khi từ không phải tiếng Việt. Cần bật Kiểm tra chính tả."
+                       IsEnabled="{Binding CheckSpelling}">
+            <ui:ToggleSwitch IsChecked="{Binding RestoreIfWrongSpelling}" />
+        </c:SettingCard>
+        <c:SettingCard Title="Cho phép Z / F / W / J là chữ cái" Description="Coi z, f, w, j là phụ âm hợp lệ, để gõ tên riêng và từ mượn.">
+            <ui:ToggleSwitch IsChecked="{Binding AllowZFWJ}" />
+        </c:SettingCard>
+
+        <TextBlock Style="{StaticResource SectionHeader}" Text="Đặt dấu" />
+        <c:SettingCard Title="Chính tả hiện đại (oà, uý)" Description="Tắt để đặt dấu kiểu cũ: òa, úy.">
+            <ui:ToggleSwitch IsChecked="{Binding ModernOrthography}" />
         </c:SettingCard>
         <c:SettingCard Title="Bỏ dấu tự do">
-            <ui:ToggleSwitch IsChecked="{Binding FreeMark}" AutomationProperties.Name="Bỏ dấu tự do" />
+            <ui:ToggleSwitch IsChecked="{Binding FreeMark}" />
         </c:SettingCard>
-        <c:SettingCard Title="Khôi phục từ nếu sai chính tả">
-            <ui:ToggleSwitch IsChecked="{Binding RestoreIfWrongSpelling}" AutomationProperties.Name="Khôi phục từ nếu sai chính tả" />
+        <c:SettingCard Title="Viết hoa chữ cái đầu" Description="Tự viết hoa chữ đầu câu.">
+            <ui:ToggleSwitch IsChecked="{Binding UpperCaseFirstChar}" />
         </c:SettingCard>
-        <TextBlock Style="{StaticResource SectionHeader}" Text="Telex nhanh" />
-        <c:SettingCard Title="Telex nhanh (cc→ch, gg→gi…)">
-            <ui:ToggleSwitch IsChecked="{Binding QuickTelex}" AutomationProperties.Name="Telex nhanh (cc→ch, gg→gi…)" />
+
+        <TextBlock Style="{StaticResource SectionHeader}" Text="Gõ nhanh" />
+        <c:SettingCard Title="Phụ âm kép (cc→ch, gg→gi…)" Description="Gõ hai lần một phụ âm để ra phụ âm ghép. Chỉ áp dụng cho kiểu gõ Telex."
+                       IsEnabled="{Binding IsTelex}">
+            <ui:ToggleSwitch IsChecked="{Binding QuickTelex}" />
         </c:SettingCard>
         <c:SettingCard Title="Phụ âm đầu nhanh (f→ph, j→gi, w→qu)">
-            <ui:ToggleSwitch IsChecked="{Binding QuickStartConsonant}" AutomationProperties.Name="Phụ âm đầu nhanh (f→ph, j→gi, w→qu)" />
+            <ui:ToggleSwitch IsChecked="{Binding QuickStartConsonant}" />
         </c:SettingCard>
         <c:SettingCard Title="Phụ âm cuối nhanh (g→ng, h→nh, k→ch)">
-            <ui:ToggleSwitch IsChecked="{Binding QuickEndConsonant}" AutomationProperties.Name="Phụ âm cuối nhanh (g→ng, h→nh, k→ch)" />
-        </c:SettingCard>
-        <c:SettingCard Title="Cho phép Z / F / W / J là chữ cái">
-            <ui:ToggleSwitch IsChecked="{Binding AllowZFWJ}" AutomationProperties.Name="Cho phép Z / F / W / J là chữ cái" />
-        </c:SettingCard>
-        <c:SettingCard Title="Viết hoa chữ cái đầu">
-            <ui:ToggleSwitch IsChecked="{Binding UpperCaseFirstChar}" AutomationProperties.Name="Viết hoa chữ cái đầu" />
+            <ui:ToggleSwitch IsChecked="{Binding QuickEndConsonant}" />
         </c:SettingCard>
     </StackPanel>
 </Page>

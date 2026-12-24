@@ -20,6 +20,7 @@ public partial class App
 {
     private const string InstanceMutexName = @"Local\84Key.SingleInstance";
     private const int EngineNotifyMessage = Win32.WM_APP + 84;
+    private const string RestartedArgument = "--restarted";
 
     private Mutex? _instanceMutex;
     private uint _showSettingsMessage;
@@ -40,7 +41,7 @@ public partial class App
     /// The last application the user typed in that is not 84Key itself, so the
     /// Compatibility page can offer to exclude it by name.
     /// </summary>
-    public string LastForeignApp { get; private set; } = string.Empty;
+    public string LastForeignApp { get; internal set; } = string.Empty;
 
     public static string VersionText
     {
@@ -110,7 +111,12 @@ public partial class App
         RefreshTray();
 
         bool autostart = e.Args.Contains(StartupManager.AutostartArgument);
-        if (!Settings.OnboardingDone)
+        if (e.Args.Contains(RestartedArgument))
+            // Restarted from Settings: come back to where the user was, so the
+            // restart visibly happened instead of the window just vanishing.
+            Dispatcher.BeginInvoke(() => ShowSettings(typeof(Views.Pages.AdvancedPage)),
+                DispatcherPriority.ApplicationIdle);
+        else if (!Settings.OnboardingDone)
             ShowOnboarding();
         else if (Engine.StartError is not null && !autostart)
             ShowSettings();
@@ -182,7 +188,7 @@ public partial class App
 
         var vietnamese = new MenuItem { Header = "Tiếng Việt", IsCheckable = true, IsChecked = Settings.IsVietnamese };
         vietnamese.Click += (_, _) => Settings.IsVietnamese = true;
-        var english = new MenuItem { Header = "English", IsCheckable = true, IsChecked = Settings.IsEnglish };
+        var english = new MenuItem { Header = "Tiếng Anh", IsCheckable = true, IsChecked = Settings.IsEnglish };
         english.Click += (_, _) => Settings.IsVietnamese = false;
         menu.Items.Add(vietnamese);
         menu.Items.Add(english);
@@ -207,7 +213,10 @@ public partial class App
         return menu;
     }
 
-    public void ShowSettings()
+    public void ShowSettings() => ShowSettings(null);
+
+    /// <summary>Open Settings, optionally on a given page.</summary>
+    public void ShowSettings(Type? page)
     {
         if (_settingsWindow is null)
         {
@@ -219,6 +228,7 @@ public partial class App
         if (_settingsWindow.WindowState == WindowState.Minimized)
             _settingsWindow.WindowState = WindowState.Normal;
         _settingsWindow.Activate();
+        if (page is not null) _settingsWindow.ShowPage(page);
     }
 
     private void ShowOnboarding()
@@ -263,7 +273,7 @@ public partial class App
             _instanceMutex.Dispose();
 
             if (_restarting && Environment.ProcessPath is string exe)
-                Process.Start(new ProcessStartInfo(exe) { UseShellExecute = false });
+                Process.Start(new ProcessStartInfo(exe, RestartedArgument) { UseShellExecute = false });
         }
         base.OnExit(e);
     }
