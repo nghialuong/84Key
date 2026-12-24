@@ -33,7 +33,7 @@ extern int vFixRecommendBrowser, vUseMacro, vUseMacroInEnglishMode, vAutoCapsMac
 extern int vUseSmartSwitchKey, vUpperCaseFirstChar, vTempOffSpelling, vAllowConsonantZFWJ;
 extern int vQuickStartConsonant, vQuickEndConsonant, vRememberCode, vOtherLanguage;
 extern int vTempOffOpenKey, vAutoDetectEnglish;
-extern int vSendKeyStepByStep, vFixWebContentEditor, vInjectInsideHook;
+extern int vSendKeyStepByStep, vFixWebContentEditor, vInjectInsideHook, vReinjectAllKeys;
 
 namespace {
 
@@ -271,6 +271,23 @@ bool handleKey(const KBDLLHOOKSTRUCT* event, bool down) {
     TargetApp app;
     app.browser = g.foreground.browser;
 
+    // Experiment: one lane. Take every key out of the stream and put back, in
+    // order and all as injected events, either its correction or the key
+    // itself, so the application never has to merge typed keys with injected
+    // ones.
+    if (vReinjectAllKeys) {
+        g.sink.setDeferring(true);
+        bool transformed = g.translator.keyDown(press, app);
+        if (transformed) {
+            g.keysTransformed++;
+        } else {
+            g.sink.key(press.vk, press.extended);
+            g.sink.flush();
+        }
+        g.sink.setDeferring(false);
+        return true;
+    }
+
     // A correction for an earlier key is still parked (or going out right
     // now), and this key is already ahead of it in the system's input stream:
     // it was typed in the instant between our callback returning and the
@@ -469,7 +486,7 @@ const Option kOptions[] = {
     {"vAllowConsonantZFWJ", &vAllowConsonantZFWJ}, {"vQuickStartConsonant", &vQuickStartConsonant},
     {"vQuickEndConsonant", &vQuickEndConsonant}, {"vAutoDetectEnglish", &vAutoDetectEnglish},
     {"vSendKeyStepByStep", &vSendKeyStepByStep}, {"vFixWebContentEditor", &vFixWebContentEditor},
-    {"vInjectInsideHook", &vInjectInsideHook},
+    {"vInjectInsideHook", &vInjectInsideHook}, {"vReinjectAllKeys", &vReinjectAllKeys},
 };
 
 int* findOption(const char* name) {
