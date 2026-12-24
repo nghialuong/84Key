@@ -71,6 +71,9 @@ internal static partial class Win32
     public static partial int GetSystemMetrics(int index);
 
     [LibraryImport("user32.dll")]
+    public static partial uint GetDoubleClickTime();
+
+    [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     public static partial bool SetForegroundWindow(IntPtr hwnd);
 

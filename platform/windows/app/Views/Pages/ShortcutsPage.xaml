@@ -20,6 +20,6 @@
         <TextBlock Style="{StaticResource Footnote}"
                    Text="Bấm vào ô phím tắt rồi nhấn tổ hợp mới: một phím kèm Ctrl, Alt hoặc Win, hoặc từ hai phím Ctrl / Alt / Shift / Win trở lên (ví dụ Ctrl + Shift). Nhấn Esc để huỷ, Backspace để bỏ phím tắt." />
         <TextBlock Style="{StaticResource Footnote}" Margin="0,12,0,0"
-                   Text="Để mở Cài đặt, bấm đúp biểu tượng 84Key ở khay hệ thống (cạnh đồng hồ)." />
+                   Text="Để mở Cài đặt, bấm đúp biểu tượng 84Key cạnh đồng hồ, hoặc bấm chuột phải vào biểu tượng rồi chọn Cài đặt. Nếu không thấy biểu tượng, bấm mũi tên ^ ở đó." />
     </StackPanel>
 </Page>

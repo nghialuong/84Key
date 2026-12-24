@@ -190,6 +190,8 @@ internal static class RenderMode
             }
             window.Close();
 
+            app.Status.SimulatedConflict = ConflictDetector.Describe(new[] { "UniKey" }, true);
+            app.Status.RefreshConflicts();
             var onboarding = new OnboardingWindow();
             onboarding.Show();
             await Settle();

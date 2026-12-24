@@ -39,7 +39,7 @@
 
         <TextBlock Style="{StaticResource SectionHeader}" Text="Notepad của Windows 11" />
         <TextBlock Style="{StaticResource Footnote}" Margin="0"
-                   Text="Tính năng kiểm tra chính tả của Notepad làm mất hoặc lặp chữ khi gõ tiếng Việt, và Autocorrect tự đổi một số từ (ví dụ “gõ” thành “go”). Nếu gặp lỗi này, mở Notepad, bấm biểu tượng bánh răng, rồi tắt Spell check trong mục Spelling." />
+                   Text="Tính năng kiểm tra chính tả của Notepad làm mất hoặc lặp chữ khi gõ tiếng Việt, và Autocorrect tự đổi một số từ (ví dụ “gõ” thành “go”). Nếu gặp lỗi này, mở Notepad, bấm biểu tượng bánh răng, rồi tắt cả Spell check (Kiểm tra chính tả) và Autocorrect (Tự động sửa) trong mục Spelling (Chính tả)." />
 
         <TextBlock Style="{StaticResource SectionHeader}" Text="Ứng dụng chạy quyền Administrator" />
         <TextBlock Style="{StaticResource Footnote}" Margin="0"
