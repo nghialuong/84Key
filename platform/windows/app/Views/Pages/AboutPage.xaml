@@ -17,6 +17,16 @@
             </StackPanel>
         </StackPanel>
 
+        <TextBlock Style="{StaticResource SectionHeader}" Text="Cập nhật" />
+        <c:SettingCard x:Name="UpdateCard" Title="Cập nhật 84Key" Description="{Binding Status}">
+            <StackPanel Orientation="Horizontal">
+                <ui:Button Content="Kiểm tra cập nhật" Click="OnCheck" IsEnabled="{Binding CanCheck}"
+                           Visibility="{Binding IsInstalled, Converter={StaticResource BoolToVisibility}}" />
+                <ui:Button Margin="8,0,0,0" Content="Khởi động lại để cập nhật" Appearance="Primary" Click="OnApply"
+                           Visibility="{Binding CanApply, Converter={StaticResource BoolToVisibility}}" />
+            </StackPanel>
+        </c:SettingCard>
+
         <TextBlock Style="{StaticResource SectionHeader}" Text="Liên kết" />
         <c:SettingCard Title="Mã nguồn">
             <ui:HyperlinkButton Padding="0" Content="github.com/nghialuong/84Key" NavigateUri="https://github.com/nghialuong/84Key" />

@@ -5,7 +5,9 @@ using System.Text.Json.Nodes;
 namespace Key84.Services;
 
 /// <summary>
-/// Reads and writes %LocalAppData%\84Key\settings.json.
+/// Reads and writes %AppData%\84Key\settings.json. Not %LocalAppData%\84Key:
+/// that folder is where the installer puts the program, and it is deleted on
+/// uninstall and rewritten on update. Settings kept apart survive both.
 ///
 /// The file is plain JSON keyed by engine option name. Reading is forgiving: a
 /// missing file, a damaged file or an unknown key never stops 84Key from
@@ -25,7 +27,7 @@ public sealed class SettingsStore
         string? overridden = Environment.GetEnvironmentVariable("KEY84_DATA_DIR");
         Directory = directory
             ?? (string.IsNullOrWhiteSpace(overridden) ? null : overridden)
-            ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "84Key");
+            ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "84Key");
     }
 
     public AppSettings Load()

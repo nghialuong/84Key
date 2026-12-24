@@ -25,6 +25,8 @@
     <RootNamespace>Key84</RootNamespace>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Program.Main runs Velopack's install/update hooks before WPF starts. -->
+    <StartupObject>Key84.Program</StartupObject>
     <Version>0.1.0</Version>
     <Product>84Key</Product>
     <AssemblyTitle>84Key</AssemblyTitle>
@@ -39,7 +41,15 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Velopack" Version="1.2.161" />
     <PackageReference Include="WPF-UI" Version="4.3.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- App.xaml as a plain page: the entry point is Program.Main, not the one
+         WPF would generate for an ApplicationDefinition. -->
+    <ApplicationDefinition Remove="App.xaml" />
+    <Page Include="App.xaml" />
   </ItemGroup>
 
   <ItemGroup>

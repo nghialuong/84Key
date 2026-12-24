@@ -1,0 +1,89 @@
+name: Release (Windows)
+
+# Build and package 84Key for Windows (x64 and ARM64) with Velopack.
+#
+# Pushing a tag like `win-v0.1.0-beta.1` builds both architectures and creates a
+# DRAFT GitHub release with the installers. Nothing is public until someone
+# publishes the draft by hand. Windows tags are prefixed `win-` so they do not
+# start the macOS release workflow, which owns the `v*` tags.
+#
+# Running it by hand (workflow_dispatch) with a version builds the same
+# packages as downloadable artifacts and creates no release: a rehearsal.
+#
+# The packages are not code-signed. See docs/WINDOWS.md for what users see and
+# for how the update feed is published.
+on:
+  push:
+    tags:
+      - 'win-v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to build, e.g. 0.1.0-beta.1 (no release is created)'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    name: Package (${{ matrix.rid }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x64,   rid: win-x64,   runner: windows-latest }
+          - { arch: ARM64, rid: win-arm64, runner: windows-11-arm }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Version
+        id: version
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            v="${{ inputs.version }}"
+          else
+            v="${GITHUB_REF_NAME#win-v}"
+          fi
+          echo "$v" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$' || { echo "not a version: $v" >&2; exit 1; }
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+      - name: Build, test and package
+        shell: pwsh
+        run: ./tools/package_windows.ps1 -Arch ${{ matrix.arch }} -Version ${{ steps.version.outputs.version }}
+      - name: App unit tests
+        shell: pwsh
+        env:
+          KEY84_REQUIRE_NATIVE: "1"
+        run: >
+          dotnet test platform/windows/app.tests -c Release
+          -p:Key84NativeDll="$PWD/build/windows-${{ matrix.arch }}/Release/Key84Native.dll"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.rid }}
+          path: out/releases/${{ matrix.rid }}
+          if-no-files-found: error
+
+  draft-release:
+    name: Draft GitHub release
+    needs: package
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          pattern: release-*
+          merge-multiple: true
+      - name: Create the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -la dist
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --prerelease \
+            --title "84Key for Windows ${GITHUB_REF_NAME#win-v}" \
+            --notes "Windows build. Not code-signed: on first run Windows SmartScreen shows \"Windows protected your PC\"; choose More info, then Run anyway. See docs/WINDOWS.md." \
+            dist/*
