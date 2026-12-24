@@ -27,6 +27,7 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.False(settings.SendKeyStepByStep);
         Assert.Equal(SwitchKey.Default, settings.SwitchKeyValue);
         Assert.False(settings.OnboardingDone);
+        Assert.True(settings.AutoCheckUpdates);   // on unless the user turns it off
         Assert.Empty(settings.ExcludedApps);
     }
 
@@ -42,6 +43,7 @@ public sealed class SettingsStoreTests : IDisposable
         settings.SwitchKeyValue = SwitchKey.Ctrl | SwitchKey.Alt | 'Z';
         settings.RunOnStartup = true;
         settings.OnboardingDone = true;
+        settings.AutoCheckUpdates = false;
         settings.SetExcludedApps(new[] { @"C:\Games\Game.EXE", "bank" });
         store.Save(settings);
 
@@ -54,6 +56,7 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.Equal(SwitchKey.Ctrl | SwitchKey.Alt | 'Z', loaded.SwitchKeyValue);
         Assert.True(loaded.RunOnStartup);
         Assert.True(loaded.OnboardingDone);
+        Assert.False(loaded.AutoCheckUpdates);
         Assert.Equal(new[] { "bank.exe", "game.exe" }, loaded.ExcludedApps);
     }
 

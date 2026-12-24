@@ -46,6 +46,7 @@ public sealed class AppSettings : INotifyPropertyChanged
     private readonly Dictionary<string, int> _engine = new(EngineDefaults);
     private bool _runOnStartup;
     private bool _onboardingDone;
+    private bool _autoCheckUpdates = true;
     private List<string> _excludedApps = new();
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -154,6 +155,16 @@ public sealed class AppSettings : INotifyPropertyChanged
     {
         get => _onboardingDone;
         set { if (_onboardingDone != value) { _onboardingDone = value; Raise(nameof(OnboardingDone)); } }
+    }
+
+    /// <summary>
+    /// Look for a new version on GitHub by itself. The only network access
+    /// 84Key makes; off means it never goes online unless asked to check.
+    /// </summary>
+    public bool AutoCheckUpdates
+    {
+        get => _autoCheckUpdates;
+        set { if (_autoCheckUpdates != value) { _autoCheckUpdates = value; Raise(nameof(AutoCheckUpdates)); } }
     }
 
     /// <summary>Executable names (lower case) in which 84Key stays out of the way.</summary>

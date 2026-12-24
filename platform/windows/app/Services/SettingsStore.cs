@@ -55,6 +55,7 @@ public sealed class SettingsStore
             settings.SwitchKeyValue = SwitchKey.Default;
         if (TryGetBool(root, "runOnStartup", out bool startup)) settings.RunOnStartup = startup;
         if (TryGetBool(root, "onboardingDone", out bool done)) settings.OnboardingDone = done;
+        if (TryGetBool(root, "autoCheckUpdates", out bool auto)) settings.AutoCheckUpdates = auto;
         if (root["excludedApps"] is JsonArray apps)
         {
             settings.SetExcludedApps(apps
@@ -70,6 +71,7 @@ public sealed class SettingsStore
             root[pair.Key] = pair.Value;
         root["runOnStartup"] = settings.RunOnStartup;
         root["onboardingDone"] = settings.OnboardingDone;
+        root["autoCheckUpdates"] = settings.AutoCheckUpdates;
         root["excludedApps"] = new JsonArray(settings.ExcludedApps.Select(a => (JsonNode)a).ToArray());
 
         string json = root.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
