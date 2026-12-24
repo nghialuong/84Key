@@ -19,21 +19,21 @@
 
         <TextBlock Style="{StaticResource SectionHeader}" Text="Liên kết" />
         <c:SettingCard Title="Mã nguồn">
-            <ui:HyperlinkButton Content="github.com/nghialuong/84Key" NavigateUri="https://github.com/nghialuong/84Key" />
+            <ui:HyperlinkButton Padding="0" Content="github.com/nghialuong/84Key" NavigateUri="https://github.com/nghialuong/84Key" />
         </c:SettingCard>
         <c:SettingCard Title="Tác giả">
-            <ui:HyperlinkButton Content="nghialuong" NavigateUri="https://github.com/nghialuong" />
+            <ui:HyperlinkButton Padding="0" Content="nghialuong" NavigateUri="https://github.com/nghialuong" />
         </c:SettingCard>
 
         <TextBlock Style="{StaticResource SectionHeader}" Text="Nguồn mở" />
         <c:SettingCard Title="OpenKey" Description="Engine gõ tiếng Việt (GPLv3).">
-            <ui:HyperlinkButton Content="Mai Vũ Tuyên" NavigateUri="https://github.com/tuyenvm/OpenKey" />
+            <ui:HyperlinkButton Padding="0" Content="Mai Vũ Tuyên" NavigateUri="https://github.com/tuyenvm/OpenKey" />
         </c:SettingCard>
         <c:SettingCard Title="google-10000-english" Description="Danh sách từ tiếng Anh (public domain / MIT).">
-            <ui:HyperlinkButton Content="first20hours" NavigateUri="https://github.com/first20hours/google-10000-english" />
+            <ui:HyperlinkButton Padding="0" Content="first20hours" NavigateUri="https://github.com/first20hours/google-10000-english" />
         </c:SettingCard>
         <c:SettingCard Title="WPF-UI" Description="Giao diện Fluent cho Windows (MIT).">
-            <ui:HyperlinkButton Content="lepoco" NavigateUri="https://github.com/lepoco/wpfui" />
+            <ui:HyperlinkButton Padding="0" Content="lepoco" NavigateUri="https://github.com/lepoco/wpfui" />
         </c:SettingCard>
         <TextBlock Style="{StaticResource Footnote}"
                    Text="84Key được phát hành theo giấy phép GPLv3. Engine gõ tiếng Việt dựa trên OpenKey của Mai Vũ Tuyên." />

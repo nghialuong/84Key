@@ -41,7 +41,7 @@
                 <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
             </Style>
             <Style x:Key="PageRoot" TargetType="StackPanel">
-                <Setter Property="Margin" Value="0,0,0,32" />
+                <Setter Property="Margin" Value="32,12,32,32" />
                 <Setter Property="MaxWidth" Value="1000" />
                 <Setter Property="HorizontalAlignment" Value="Stretch" />
             </Style>

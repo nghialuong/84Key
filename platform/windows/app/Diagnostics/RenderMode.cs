@@ -99,6 +99,17 @@ internal static class RenderMode
                 window.ShowPage(page);
                 await Settle();
                 Capture(window, Path.Combine(folder, $"{tag}-settings-{name}-minsize.png"), log);
+                // And the end of the page must be reachable by scrolling.
+                if (FindDescendant<System.Windows.Controls.ScrollViewer>(window, v => v.ScrollableHeight > 0) is { } scroller)
+                {
+                    scroller.ScrollToEnd();
+                    await Settle();
+                    Capture(window, Path.Combine(folder, $"{tag}-settings-{name}-minsize-end.png"), log);
+                }
+                else
+                {
+                    log.Add($"note {tag} {name} at minimum size: nothing to scroll");
+                }
             }
             window.Close();
 
@@ -118,13 +129,16 @@ internal static class RenderMode
         File.WriteAllLines(Path.Combine(folder, "render.log"), log);
     }
 
-    private static ShortcutRecorder? FindRecorder(DependencyObject root)
+    private static ShortcutRecorder? FindRecorder(DependencyObject root) =>
+        FindDescendant<ShortcutRecorder>(root, _ => true);
+
+    private static T? FindDescendant<T>(DependencyObject root, Func<T, bool> match) where T : DependencyObject
     {
         for (int i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(root); i++)
         {
             DependencyObject child = System.Windows.Media.VisualTreeHelper.GetChild(root, i);
-            if (child is ShortcutRecorder recorder) return recorder;
-            if (FindRecorder(child) is ShortcutRecorder nested) return nested;
+            if (child is T typed && match(typed)) return typed;
+            if (FindDescendant(child, match) is T nested) return nested;
         }
         return null;
     }
