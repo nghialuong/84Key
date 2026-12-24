@@ -48,8 +48,19 @@ shown under Settings → Nâng cao.
   doubled, intermittently, at any typing speed. Measured on Windows 11 24H2
   (2026-12): default sending 0/4 sentences correct, step-by-step 1/4,
   select-and-overwrite 0/5; with Notepad's spell check switched off, 3/3.
-  Neither waiting before a correction nor after it helps. Until there is a
-  real fix: Notepad ⚙ → Spelling → turn **Spell check** off. Notepad's
+  Neither waiting before a correction nor after it helps.
+
+  The cause is in Notepad, not in the keyboard hook: replaying the same edits
+  with plain `SendInput` from an ordinary process, with 84Key not running,
+  corrupts the text the same way. With spell check on, Notepad applies a typed
+  character late (on the order of 100 ms), so a Backspace injected sooner
+  deletes the character before it. At 150 ms per key the replay was correct
+  7/7; at 50 ms per key, 2/5 as one batch, 3/10 with a 10 ms pause between the
+  Backspaces and the text, 0/5 with select-and-overwrite. Sending corrections
+  after the hook returns, and re-injecting every key, were both tried in the
+  real app and changed nothing. A fix probably needs a Text Services Framework
+  input method rather than injected keys. Until then: Notepad ⚙ → Spelling →
+  turn **Spell check** off. Notepad's
   **Autocorrect** separately rewrites Vietnamese words it takes for English
   typos ("gõ" becomes "go"), whatever input method typed them.
 - **Other Vietnamese input methods.** UniKey, EVKey, OpenKey, or a Vietnamese

@@ -209,12 +209,23 @@ public partial class App
     /// </summary>
     private ContextMenu BuildTrayMenu()
     {
+        // The menu can open when no 84Key window exists to follow the system
+        // theme, so match it now: otherwise a light menu pops up on a dark
+        // desktop (seen on a real machine).
+        ApplicationThemeManager.ApplySystemTheme();
+
         var menu = new ContextMenu();
 
-        var vietnamese = new MenuItem { Header = "Tiếng Việt", IsCheckable = true, IsChecked = Settings.IsVietnamese };
+        // One of two: a tick on the current language, as Windows draws an
+        // exclusive choice, rather than two independent checkboxes.
+        var vietnamese = new MenuItem { Header = "Tiếng Việt", Icon = TickIf(Settings.IsVietnamese) };
         vietnamese.Click += (_, _) => Settings.IsVietnamese = true;
-        var english = new MenuItem { Header = "Tiếng Anh", IsCheckable = true, IsChecked = Settings.IsEnglish };
+        var english = new MenuItem { Header = "Tiếng Anh", Icon = TickIf(Settings.IsEnglish) };
         english.Click += (_, _) => Settings.IsVietnamese = false;
+        System.Windows.Automation.AutomationProperties.SetName(vietnamese,
+            Settings.IsVietnamese ? "Tiếng Việt, đang chọn" : "Tiếng Việt");
+        System.Windows.Automation.AutomationProperties.SetName(english,
+            Settings.IsEnglish ? "Tiếng Anh, đang chọn" : "Tiếng Anh");
         menu.Items.Add(vietnamese);
         menu.Items.Add(english);
         menu.Items.Add(new Separator());
@@ -254,6 +265,9 @@ public partial class App
         menu.Items.Add(quit);
         return menu;
     }
+
+    private static object? TickIf(bool selected) =>
+        selected ? new Wpf.Ui.Controls.SymbolIcon { Symbol = Wpf.Ui.Controls.SymbolRegular.Checkmark20 } : null;
 
     public void ShowSettings() => ShowSettings(null);
 
