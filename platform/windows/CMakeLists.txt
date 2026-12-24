@@ -16,6 +16,12 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+# Static C runtime for every target: Key84Native.dll ships next to a
+# self-contained .NET app and must not depend on a Visual C++ redistributable
+# being installed. Set globally, before any target exists, because a static
+# library and the executable linking it must agree (LNK2038 otherwise).
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+
 # Before add_subdirectory, so the engine's own tests are registered here too.
 enable_testing()
 
@@ -56,10 +62,6 @@ if(WIN32)
     target_link_libraries(Key84Native PRIVATE key84_translator user32 advapi32)
     if(MSVC)
         target_compile_options(Key84Native PRIVATE /W4)
-        # Static CRT: the DLL ships next to a self-contained .NET app and must
-        # not depend on a Visual C++ redistributable being installed.
-        set_property(TARGET Key84Native key84_translator key84_engine PROPERTY
-                     MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
     endif()
 
     add_executable(hook_test tests/hook_test.cpp)
