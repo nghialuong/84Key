@@ -46,7 +46,7 @@
                     <ui:NavigationViewItem.Icon><ui:SymbolIcon Symbol="Settings24" /></ui:NavigationViewItem.Icon>
                 </ui:NavigationViewItem>
                 <ui:NavigationViewItem Content="Phím tắt" TargetPageType="{x:Type pages:ShortcutsPage}">
-                    <ui:NavigationViewItem.Icon><ui:SymbolIcon Symbol="KeyMultiple24" /></ui:NavigationViewItem.Icon>
+                    <ui:NavigationViewItem.Icon><ui:SymbolIcon Symbol="KeyboardShift24" /></ui:NavigationViewItem.Icon>
                 </ui:NavigationViewItem>
                 <ui:NavigationViewItem Content="Nâng cao" TargetPageType="{x:Type pages:AdvancedPage}">
                     <ui:NavigationViewItem.Icon><ui:SymbolIcon Symbol="Options24" /></ui:NavigationViewItem.Icon>
