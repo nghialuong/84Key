@@ -41,6 +41,7 @@ public sealed class AppSettings : INotifyPropertyChanged
         ["vAutoDetectEnglish"] = 1,      // flagship: default ON
         ["vSendKeyStepByStep"] = 0,
         ["vCorrectionSettleMs"] = 0,     // diagnostic; not shown in Settings
+        ["vCorrectionHoldMs"] = 0,       // diagnostic; not shown in Settings
         ["vSwitchKeyStatus"] = SwitchKey.Default,
     };
 

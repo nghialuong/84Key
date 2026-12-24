@@ -51,6 +51,7 @@ int vSendKeyStepByStep = 0;
 // what 84Key already applies to the applications it knows need it. 0 = none.
 // A diagnostic and escape hatch, not shown in Settings.
 int vCorrectionSettleMs = 0;
+int vCorrectionHoldMs = 0;
 // Pace corrections in web browsers (empty-char prefix + spaced backspaces).
 // Off by default on Windows: SendInput delivers a batch atomically, so the
 // macOS race this works around has not been observed here. Turned on per

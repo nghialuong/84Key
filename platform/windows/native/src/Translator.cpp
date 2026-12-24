@@ -312,6 +312,10 @@ bool Translator::keyDown(const KeyPress& key, const TargetApp& app) {
             if (code == vRestoreAndStartNewSession)
                 startNewSession();
         }
+        // Experiment: let the application finish reacting to the correction
+        // before the user's next key reaches it.
+        if (app.holdAfterCorrectionMs > 0)
+            _sink.pause(app.holdAfterCorrectionMs);
     } else if (code == vReplaceMaro) {
         handleMacro(key, app);
     }

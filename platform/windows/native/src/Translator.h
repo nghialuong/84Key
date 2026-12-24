@@ -60,6 +60,8 @@ struct TargetApp {
     // Milliseconds to wait before a correction, for applications that apply a
     // typed letter later than they apply a Backspace (see vCorrectionSettleMs).
     int settleBeforeCorrectionMs = 0;
+    // Milliseconds to hold the keyboard after a correction (see vCorrectionHoldMs).
+    int holdAfterCorrectionMs = 0;
 };
 
 class Translator {
