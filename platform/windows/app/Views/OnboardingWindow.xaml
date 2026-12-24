@@ -53,7 +53,7 @@
             </StackPanel>
 
             <c:SettingCard Title="Chuyển Việt/Anh"
-                           Description="Nhấn phím tắt, hoặc bấm biểu tượng V/E ở khay hệ thống (cạnh đồng hồ).">
+                           Description="Nhấn phím tắt, hoặc bấm biểu tượng V/E của 84Key cạnh đồng hồ. Nếu không thấy, bấm mũi tên ^ ở đó rồi kéo biểu tượng ra thanh tác vụ.">
                 <TextBlock Style="{StaticResource ValueText}" Text="{Binding SwitchKeyText}" />
             </c:SettingCard>
             <c:SettingCard Title="Tự động nhận diện tiếng Anh" IsEnabled="{Binding IsTelex}"
@@ -66,6 +66,8 @@
             </c:SettingCard>
 
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+                <ui:Button x:Name="RestartButton" Content="Khởi động lại 84Key" Click="OnRestart" Margin="0,0,8,0"
+                           Visibility="{Binding HasEngineError, Converter={StaticResource BoolToVisibility}}" />
                 <ui:Button Content="Mở Cài đặt" Click="OnOpenSettings" />
                 <ui:Button x:Name="DoneButton" Margin="8,0,0,0" Content="{Binding WelcomeButton}" Appearance="Primary"
                            IsDefault="True" IsCancel="True" Click="OnDone" />

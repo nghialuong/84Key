@@ -116,12 +116,16 @@ public partial class App
         // user: if there is one it is downloaded and offered in the tray menu.
         if (Updates.IsInstalled)
         {
+            // ...and then once a day: an input method runs for weeks at a time.
             var updateTimer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(2) };
-            updateTimer.Tick += async (_, _) => { updateTimer.Stop(); await Updates.CheckAsync(); };
+            updateTimer.Tick += async (_, _) =>
+            {
+                updateTimer.Interval = TimeSpan.FromHours(24);
+                await Updates.CheckAsync();
+            };
             updateTimer.Start();
         }
 
-        bool autostart = e.Args.Contains(StartupManager.AutostartArgument);
         if (e.Args.Contains(RestartedArgument))
             // Restarted from Settings: come back to where the user was, so the
             // restart visibly happened instead of the window just vanishing.
@@ -129,7 +133,9 @@ public partial class App
                 DispatcherPriority.ApplicationIdle);
         else if (!Settings.OnboardingDone)
             ShowOnboarding();
-        else if (Engine.StartError is not null && !autostart)
+        else if (Engine.StartError is not null)
+            // Also at sign-in: otherwise the only sign that Vietnamese will not
+            // type is a dimmed icon that Windows hides by default.
             ShowSettings();
     }
 

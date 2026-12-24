@@ -70,7 +70,7 @@ public static class ConflictDetector
         if (inputMethods.Count > 0)
             parts.Add($"• {string.Join(", ", inputMethods)} đang chạy cùng lúc. Hãy thoát bộ gõ đó để tránh lặp ký tự hoặc sai dấu.");
         if (windowsKeyboardVietnamese)
-            parts.Add("• Bàn phím Windows đang đặt là Tiếng Việt. Hãy chuyển sang bàn phím tiếng Anh (English) bằng Win + Space.");
+            parts.Add("• Bàn phím Windows đang đặt là tiếng Việt. Hãy chuyển sang bàn phím tiếng Anh (English) bằng Win + Space.");
         // One problem per line: each has its own fix.
         return parts.Count == 0 ? null : string.Join("\n", parts);
     }

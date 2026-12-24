@@ -17,6 +17,7 @@ public partial class OnboardingWindow
         DataContext = App.Current.Settings;
         StatusPanel.DataContext = App.Current.Status;
         DoneButton.DataContext = App.Current.Status;
+        RestartButton.DataContext = App.Current.Status;
         Loaded += (_, _) => App.Current.Status.BeginWatching();
         Closed += (_, _) =>
         {
@@ -27,6 +28,8 @@ public partial class OnboardingWindow
     }
 
     private void OnDone(object sender, RoutedEventArgs e) => Close();
+
+    private void OnRestart(object sender, RoutedEventArgs e) => App.Current.Restart();
 
     private void OnOpenSettings(object sender, RoutedEventArgs e)
     {

@@ -28,6 +28,7 @@ public sealed class TrayIcon : IDisposable
     private bool _added;
     private string _tooltip = "84Key";
     private char _letter = 'V';
+    private readonly System.Windows.Threading.DispatcherTimer _clickTimer;
     private bool _dimmed;
 
     public IntPtr Handle => _window.Handle;
@@ -56,6 +57,15 @@ public sealed class TrayIcon : IDisposable
         _window = new HwndSource(parameters);
         _window.AddHook(WndProc);
         _taskbarCreated = Win32.RegisterWindowMessage("TaskbarCreated");
+
+        // A double click arrives as a click first. Hold the single-click action
+        // for the system's double-click time and drop it if a double click
+        // follows, so opening Settings does not also switch the language.
+        _clickTimer = new System.Windows.Threading.DispatcherTimer
+        {
+            Interval = TimeSpan.FromMilliseconds(Win32.GetDoubleClickTime()),
+        };
+        _clickTimer.Tick += (_, _) => { _clickTimer.Stop(); Clicked?.Invoke(); };
     }
 
     /// <summary>Show or update the icon.</summary>
@@ -112,10 +122,15 @@ public sealed class TrayIcon : IDisposable
             switch (lParam.ToInt64() & 0xFFFF)
             {
                 case Win32.NIN_SELECT:
+                    _clickTimer.Stop();
+                    _clickTimer.Start();
+                    break;
                 case Win32.NIN_KEYSELECT:
+                    // From the keyboard there is no double click to wait for.
                     Clicked?.Invoke();
                     break;
                 case Win32.WM_LBUTTONDBLCLK:
+                    _clickTimer.Stop();
                     DoubleClicked?.Invoke();
                     break;
                 case Win32.WM_CONTEXTMENU:
