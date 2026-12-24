@@ -1,0 +1,25 @@
+<Page x:Class="Key84.Views.Pages.SystemPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      xmlns:c="clr-namespace:Key84.Controls"
+      Title="Hệ thống">
+    <StackPanel Style="{StaticResource PageRoot}">
+        <TextBlock Style="{StaticResource PageTitle}" Text="Hệ thống" />
+        <TextBlock Style="{StaticResource PageSubtitle}" Text="Khởi động cùng Windows và cách chuyển ngôn ngữ." />
+
+        <TextBlock Style="{StaticResource SectionHeader}" Text="Khởi động" />
+        <c:SettingCard Title="Khởi động 84Key khi đăng nhập"
+                       Description="84Key chạy ngầm ở khay hệ thống, không mở cửa sổ nào.">
+            <ui:ToggleSwitch IsChecked="{Binding RunOnStartup}" AutomationProperties.Name="Khởi động 84Key khi đăng nhập" />
+        </c:SettingCard>
+
+        <TextBlock Style="{StaticResource SectionHeader}" Text="Chuyển ngôn ngữ" />
+        <c:SettingCard Title="Bằng chuột" Description="Bấm biểu tượng V / E của 84Key ở khay hệ thống.">
+            <TextBlock Style="{StaticResource ValueText}" Text="Một lần bấm" />
+        </c:SettingCard>
+        <c:SettingCard Title="Phím tắt chuyển nhanh" Description="Bấm vào ô rồi nhấn tổ hợp phím mới.">
+            <c:ShortcutRecorder Value="{Binding SwitchKeyValue}" RecordingChanged="OnRecordingChanged" />
+        </c:SettingCard>
+    </StackPanel>
+</Page>

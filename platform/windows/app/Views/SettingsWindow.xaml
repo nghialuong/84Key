@@ -1,0 +1,62 @@
+<ui:FluentWindow x:Class="Key84.Views.SettingsWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 xmlns:pages="clr-namespace:Key84.Views.Pages"
+                 Title="Cài đặt 84Key"
+                 Width="960" Height="680" MinWidth="720" MinHeight="480"
+                 WindowStartupLocation="CenterScreen"
+                 ExtendsContentIntoTitleBar="True"
+                 WindowBackdropType="Mica"
+                 WindowCornerPreference="Round">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <ui:TitleBar Grid.Row="0" Title="Cài đặt 84Key">
+            <ui:TitleBar.Icon>
+                <ui:ImageIcon Source="/Assets/app-256.png" />
+            </ui:TitleBar.Icon>
+        </ui:TitleBar>
+
+        <ui:NavigationView x:Name="Navigation" Grid.Row="1"
+                           PaneDisplayMode="Left"
+                           OpenPaneLength="260"
+                           IsBackButtonVisible="Collapsed"
+                           IsPaneToggleVisible="False">
+            <ui:NavigationView.MenuItems>
+                <ui:NavigationViewItem Content="Tổng quan" TargetPageType="{x:Type pages:OverviewPage}">
+                    <ui:NavigationViewItem.Icon><ui:SymbolIcon Symbol="Home24" /></ui:NavigationViewItem.Icon>
+                </ui:NavigationViewItem>
+                <ui:NavigationViewItem Content="Nhập liệu" TargetPageType="{x:Type pages:InputPage}">
+                    <ui:NavigationViewItem.Icon><ui:SymbolIcon Symbol="Keyboard24" /></ui:NavigationViewItem.Icon>
+                </ui:NavigationViewItem>
+                <ui:NavigationViewItem Content="Gõ tiếng Việt" TargetPageType="{x:Type pages:VietnamesePage}">
+                    <ui:NavigationViewItem.Icon><ui:SymbolIcon Symbol="LocalLanguage24" /></ui:NavigationViewItem.Icon>
+                </ui:NavigationViewItem>
+                <ui:NavigationViewItem Content="Tính năng thông minh" TargetPageType="{x:Type pages:SmartPage}">
+                    <ui:NavigationViewItem.Icon><ui:SymbolIcon Symbol="Sparkle24" /></ui:NavigationViewItem.Icon>
+                </ui:NavigationViewItem>
+                <ui:NavigationViewItem Content="Tương thích" TargetPageType="{x:Type pages:CompatibilityPage}">
+                    <ui:NavigationViewItem.Icon><ui:SymbolIcon Symbol="PuzzlePiece24" /></ui:NavigationViewItem.Icon>
+                </ui:NavigationViewItem>
+                <ui:NavigationViewItem Content="Hệ thống" TargetPageType="{x:Type pages:SystemPage}">
+                    <ui:NavigationViewItem.Icon><ui:SymbolIcon Symbol="Settings24" /></ui:NavigationViewItem.Icon>
+                </ui:NavigationViewItem>
+                <ui:NavigationViewItem Content="Phím tắt" TargetPageType="{x:Type pages:ShortcutsPage}">
+                    <ui:NavigationViewItem.Icon><ui:SymbolIcon Symbol="KeyCommand24" /></ui:NavigationViewItem.Icon>
+                </ui:NavigationViewItem>
+                <ui:NavigationViewItem Content="Nâng cao" TargetPageType="{x:Type pages:AdvancedPage}">
+                    <ui:NavigationViewItem.Icon><ui:SymbolIcon Symbol="Options24" /></ui:NavigationViewItem.Icon>
+                </ui:NavigationViewItem>
+            </ui:NavigationView.MenuItems>
+            <ui:NavigationView.FooterMenuItems>
+                <ui:NavigationViewItem Content="Giới thiệu" TargetPageType="{x:Type pages:AboutPage}">
+                    <ui:NavigationViewItem.Icon><ui:SymbolIcon Symbol="Info24" /></ui:NavigationViewItem.Icon>
+                </ui:NavigationViewItem>
+            </ui:NavigationView.FooterMenuItems>
+        </ui:NavigationView>
+    </Grid>
+</ui:FluentWindow>

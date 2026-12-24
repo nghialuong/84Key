@@ -1,0 +1,41 @@
+<Page x:Class="Key84.Views.Pages.CompatibilityPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      xmlns:c="clr-namespace:Key84.Controls"
+      Title="Tương thích">
+    <StackPanel Style="{StaticResource PageRoot}">
+        <TextBlock Style="{StaticResource PageTitle}" Text="Tương thích" />
+        <TextBlock Style="{StaticResource PageSubtitle}" Text="Khắc phục các vấn đề với một số ứng dụng." />
+
+        <TextBlock Style="{StaticResource SectionHeader}" Text="Cách gửi phím" />
+        <c:SettingCard Title="Sửa lỗi gợi ý trên thanh địa chỉ trình duyệt"
+                       Description="Chỉ bật nếu bạn gặp lỗi gợi ý hoặc ký tự lạ trong thanh địa chỉ.">
+            <ui:ToggleSwitch IsChecked="{Binding FixRecommendBrowser}" AutomationProperties.Name="Sửa lỗi gợi ý trên thanh địa chỉ trình duyệt" />
+        </c:SettingCard>
+        <c:SettingCard Title="Gửi từng phím một"
+                       Description="Chậm hơn một chút. Chỉ bật nếu có ứng dụng làm mất hoặc đảo thứ tự ký tự khi bỏ dấu.">
+            <ui:ToggleSwitch IsChecked="{Binding SendKeyStepByStep}" AutomationProperties.Name="Gửi từng phím một" />
+        </c:SettingCard>
+
+        <TextBlock Style="{StaticResource SectionHeader}" Text="Ứng dụng không dùng 84Key" />
+        <c:SettingCard Title="Thêm ứng dụng"
+                       Description="Nhập tên tệp chạy, ví dụ game.exe. Trong các ứng dụng này 84Key không can thiệp vào phím gõ.">
+            <StackPanel Orientation="Horizontal">
+                <ui:TextBox x:Name="ExeBox" Width="200" PlaceholderText="tên-ứng-dụng.exe"
+                            AutomationProperties.Name="Tên tệp chạy của ứng dụng" KeyDown="OnExeBoxKeyDown" />
+                <ui:Button Margin="8,0,0,0" Content="Thêm" Appearance="Primary" Click="OnAdd" />
+            </StackPanel>
+        </c:SettingCard>
+        <c:SettingCard x:Name="CurrentAppCard" Title="Ứng dụng vừa dùng" Visibility="Collapsed">
+            <ui:Button x:Name="AddCurrentButton" Click="OnAddCurrent" />
+        </c:SettingCard>
+        <TextBlock x:Name="EmptyText" Style="{StaticResource Footnote}" Margin="2,8,0,0"
+                   Text="Chưa có ứng dụng nào. 84Key đang hoạt động trong mọi ứng dụng." />
+        <StackPanel x:Name="ExcludedList" />
+
+        <TextBlock Style="{StaticResource SectionHeader}" Text="Ứng dụng chạy quyền Administrator" />
+        <TextBlock Style="{StaticResource Footnote}" Margin="2,0,0,0"
+                   Text="Windows không chuyển phím gõ trong cửa sổ chạy với quyền Administrator (ví dụ Task Manager, Terminal mở bằng “Run as administrator”) cho ứng dụng thường. Trong các cửa sổ đó 84Key tạm dừng và tự hoạt động lại khi bạn chuyển sang ứng dụng khác." />
+    </StackPanel>
+</Page>

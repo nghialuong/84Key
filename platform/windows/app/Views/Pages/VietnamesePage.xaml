@@ -1,0 +1,40 @@
+<Page x:Class="Key84.Views.Pages.VietnamesePage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      xmlns:c="clr-namespace:Key84.Controls"
+      Title="Gõ tiếng Việt">
+    <StackPanel Style="{StaticResource PageRoot}">
+        <TextBlock Style="{StaticResource PageTitle}" Text="Gõ tiếng Việt" />
+        <TextBlock Style="{StaticResource PageSubtitle}" Text="Tinh chỉnh cách đặt dấu và gõ tắt tiếng Việt." />
+        <TextBlock Style="{StaticResource SectionHeader}" Text="Chính tả" />
+        <c:SettingCard Title="Kiểm tra chính tả">
+            <ui:ToggleSwitch IsChecked="{Binding CheckSpelling}" AutomationProperties.Name="Kiểm tra chính tả" />
+        </c:SettingCard>
+        <c:SettingCard Title="Chính tả hiện đại (oà, uý)">
+            <ui:ToggleSwitch IsChecked="{Binding ModernOrthography}" AutomationProperties.Name="Chính tả hiện đại (oà, uý)" />
+        </c:SettingCard>
+        <c:SettingCard Title="Bỏ dấu tự do">
+            <ui:ToggleSwitch IsChecked="{Binding FreeMark}" AutomationProperties.Name="Bỏ dấu tự do" />
+        </c:SettingCard>
+        <c:SettingCard Title="Khôi phục từ nếu sai chính tả">
+            <ui:ToggleSwitch IsChecked="{Binding RestoreIfWrongSpelling}" AutomationProperties.Name="Khôi phục từ nếu sai chính tả" />
+        </c:SettingCard>
+        <TextBlock Style="{StaticResource SectionHeader}" Text="Telex nhanh" />
+        <c:SettingCard Title="Telex nhanh (cc→ch, gg→gi…)">
+            <ui:ToggleSwitch IsChecked="{Binding QuickTelex}" AutomationProperties.Name="Telex nhanh (cc→ch, gg→gi…)" />
+        </c:SettingCard>
+        <c:SettingCard Title="Phụ âm đầu nhanh (f→ph, j→gi, w→qu)">
+            <ui:ToggleSwitch IsChecked="{Binding QuickStartConsonant}" AutomationProperties.Name="Phụ âm đầu nhanh (f→ph, j→gi, w→qu)" />
+        </c:SettingCard>
+        <c:SettingCard Title="Phụ âm cuối nhanh (g→ng, h→nh, k→ch)">
+            <ui:ToggleSwitch IsChecked="{Binding QuickEndConsonant}" AutomationProperties.Name="Phụ âm cuối nhanh (g→ng, h→nh, k→ch)" />
+        </c:SettingCard>
+        <c:SettingCard Title="Cho phép Z / F / W / J là chữ cái">
+            <ui:ToggleSwitch IsChecked="{Binding AllowZFWJ}" AutomationProperties.Name="Cho phép Z / F / W / J là chữ cái" />
+        </c:SettingCard>
+        <c:SettingCard Title="Viết hoa chữ cái đầu">
+            <ui:ToggleSwitch IsChecked="{Binding UpperCaseFirstChar}" AutomationProperties.Name="Viết hoa chữ cái đầu" />
+        </c:SettingCard>
+    </StackPanel>
+</Page>

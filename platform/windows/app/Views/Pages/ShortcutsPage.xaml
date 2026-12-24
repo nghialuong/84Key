@@ -1,0 +1,25 @@
+<Page x:Class="Key84.Views.Pages.ShortcutsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      xmlns:c="clr-namespace:Key84.Controls"
+      Title="Phím tắt">
+    <StackPanel Style="{StaticResource PageRoot}">
+        <TextBlock Style="{StaticResource PageTitle}" Text="Phím tắt" />
+        <TextBlock Style="{StaticResource PageSubtitle}" Text="Các phím tắt hiện có trong 84Key." />
+
+        <TextBlock Style="{StaticResource SectionHeader}" Text="Phím tắt hiện tại" />
+        <c:SettingCard Title="Chuyển VI/EN" Description="Áp dụng toàn hệ thống.">
+            <StackPanel Orientation="Horizontal">
+                <c:ShortcutRecorder Value="{Binding SwitchKeyValue}" RecordingChanged="OnRecordingChanged" />
+                <ui:Button Margin="8,0,0,0" Content="Mặc định" Click="OnResetDefault"
+                           ToolTip="Đặt lại thành Ctrl + Shift" />
+            </StackPanel>
+        </c:SettingCard>
+        <c:SettingCard Title="Mở Cài đặt">
+            <TextBlock Style="{StaticResource ValueText}" Text="Nhấp đúp biểu tượng 84Key ở khay hệ thống" />
+        </c:SettingCard>
+        <TextBlock Style="{StaticResource Footnote}"
+                   Text="Bấm vào ô phím tắt rồi nhấn tổ hợp mới: một phím kèm Ctrl, Alt hoặc Win, hoặc từ hai phím Ctrl / Alt / Shift / Win trở lên (ví dụ Ctrl + Shift). Nhấn Esc để huỷ, Backspace để bỏ phím tắt." />
+    </StackPanel>
+</Page>

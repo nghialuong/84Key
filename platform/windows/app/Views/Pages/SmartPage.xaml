@@ -1,0 +1,18 @@
+<Page x:Class="Key84.Views.Pages.SmartPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      xmlns:c="clr-namespace:Key84.Controls"
+      Title="Tính năng thông minh">
+    <StackPanel Style="{StaticResource PageRoot}">
+        <TextBlock Style="{StaticResource PageTitle}" Text="Tính năng thông minh" />
+        <TextBlock Style="{StaticResource PageSubtitle}" Text="Để 84Key tự xử lý những tình huống thường gặp." />
+        <TextBlock Style="{StaticResource SectionHeader}" Text="Tự động" />
+        <c:SettingCard Title="Tự động nhận diện tiếng Anh" Description="Bỏ qua việc bỏ dấu khi gõ từ tiếng Anh trong kiểu Telex, không cần chuyển chế độ.">
+            <ui:ToggleSwitch IsChecked="{Binding AutoDetectEnglish}" AutomationProperties.Name="Tự động nhận diện tiếng Anh" />
+        </c:SettingCard>
+        <c:SettingCard Title="Phím chuyển thông minh" Description="Ghi nhớ VI/EN theo từng ứng dụng.">
+            <ui:ToggleSwitch IsChecked="{Binding SmartSwitchKey}" AutomationProperties.Name="Phím chuyển thông minh" />
+        </c:SettingCard>
+    </StackPanel>
+</Page>
