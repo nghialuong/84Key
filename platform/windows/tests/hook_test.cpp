@@ -256,6 +256,21 @@ void runHostChecks() {
     typed("VIEEJT NAM", got);
     check(got == "VI\xE1\xBB\x86T NAM", "typing in capitals with Shift held");
 
+    // A word break that makes the engine restore the word also makes it retype
+    // the break key from its key code. Found on a real machine: typing the path
+    // C:\Users\name produced C:\Users`name, because the key-code table had the
+    // backslash, quote and backquote keys rotated.
+    key84_set_option("vAutoDetectEnglish", 1);
+    typed("Users\\a", got);
+    check(got == "Users\\a", "a backslash that ends a restored word is typed as a backslash");
+    typed("Users'a", got);
+    check(got == "Users'a", "a quote that ends a restored word is typed as a quote");
+    typed("Users`a", got);
+    check(got == "Users`a", "a backquote that ends a restored word is typed as a backquote");
+    typed("C:\\Users\\nghialuong\\notes.txt", got);
+    check(got == "C:\\Users\\nghialuong\\notes.txt", "a Windows path is typed as it is");
+    key84_set_option("vAutoDetectEnglish", 0);
+
     // Modifier-only hotkey: Ctrl+Shift pressed and released, nothing in between.
     key84_set_option("vSwitchKeyStatus", 0x9FF);
     g_languageNotified = -1;
