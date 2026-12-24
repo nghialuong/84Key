@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Windows (beta).** A Windows 10/11 version for x64 and ARM64, built on the
+  same engine: a native keyboard-hook host (`Key84Native.dll`), a tray app with
+  Settings and a first-run welcome, per-application exclusion, an installer and
+  self-update (Velopack). Not code-signed yet. See `docs/WINDOWS.md`.
+
+### Fixed
+- Windows key codes for the backquote, backslash and quote keys were rotated in
+  the header inherited from OpenKey, so a Windows path could be typed with the
+  wrong punctuation.
+
+### Known issues
+- Windows 11 Notepad with its spell check on loses or doubles letters; turn
+  Notepad's spell check off. See `docs/WINDOWS.md`.
+
 ## [0.1.9] - 2026-08-19
 
 ### Fixed

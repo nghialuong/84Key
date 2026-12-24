@@ -155,6 +155,22 @@ public class StartupTests
             StartupManager.CommandFor(@"C:\Users\A B\84Key\Key84.exe"));
 }
 
+public class UpdateTests
+{
+    [Fact]
+    public void A_copy_run_from_a_folder_does_not_offer_to_update_itself()
+    {
+        // The test host is not an installed 84Key.
+        var updates = new UpdateService();
+
+        Assert.False(updates.IsInstalled);
+        Assert.False(updates.CanCheck);
+        Assert.False(updates.ShowCheck);
+        Assert.False(updates.CanApply);
+        Assert.Contains("bộ cài", updates.Status);
+    }
+}
+
 public class ConflictTests
 {
     [Fact]

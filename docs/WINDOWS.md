@@ -11,7 +11,8 @@ platform/windows/
     src/SendInputSink.*       edits -> one SendInput batch
     src/ForegroundContext.*   which app has the keys: excluded, elevated, password
     include/Key84Native.h     the interface the app P/Invokes
-  app/           Key84.exe: WPF (.NET 10) tray app, Settings, first-run welcome
+  app/           Key84.exe: WPF (.NET 10) tray app, Settings, first-run welcome,
+                 self-update (Velopack)
   app.tests/     unit tests of the app's non-visual parts
   tests/         translator_test (portable), hook_test (real hook, Windows only)
   CMakeLists.txt builds core/ + native/ + tests
@@ -54,6 +55,47 @@ shown under Settings → Nâng cao.
 - **Other Vietnamese input methods.** UniKey, EVKey, OpenKey, or a Vietnamese
   Windows keyboard running at the same time double every diacritic. 84Key
   detects and warns; it does not try to cooperate.
+
+## Installing
+
+Download `84Key-win-x64-Setup.exe` (or `win-arm64` on Windows on Arm) from the
+project's Releases page and run it. It installs for the current user only, to
+`%LocalAppData%\84Key`, needs no administrator rights, and adds a Start menu
+and desktop shortcut. Settings live separately in `%AppData%\84Key` and survive
+updates and reinstalls.
+
+**The installer is not code-signed.** On first run Windows SmartScreen shows
+"Windows protected your PC": choose **More info**, then **Run anyway**. Some
+antivirus products are suspicious of any program that hooks the keyboard; 84Key
+is open source, and what its hook does is in `platform/windows/native/src`.
+
+The installed app looks for updates by itself and offers them in the tray menu
+and under Settings → Giới thiệu. The portable zip runs from any folder and does
+not update itself.
+
+To remove it: Windows Settings → Apps → Installed apps → 84Key → Uninstall.
+
+## Releasing
+
+1. Tag `win-vX.Y.Z` and push the tag. The **Release (Windows)** workflow builds
+   both architectures, runs the tests, packages with Velopack
+   (`tools/package_windows.ps1`) and creates a **draft** GitHub release.
+2. Install the draft's `Setup.exe` on a clean machine and check it.
+3. Publish the draft.
+4. Publish the update feed, which is what installed copies read. It is a fixed
+   release named `windows-feed`, not "latest", because the repository's latest
+   release is often a macOS one:
+
+   ```sh
+   gh release download win-vX.Y.Z -p '*.nupkg' -p 'releases.*.json' -D feed
+   gh release view windows-feed >/dev/null 2>&1 || \
+     gh release create windows-feed --prerelease --title "Windows update feed" \
+       --notes "Update feed read by installed copies of 84Key for Windows. Not a download page."
+   gh release upload windows-feed feed/* --clobber
+   ```
+
+Rehearse an update without publishing anything by pointing an installed copy
+at a folder that holds a newer package: set `KEY84_UPDATE_FEED` to that folder.
 
 ## Building
 

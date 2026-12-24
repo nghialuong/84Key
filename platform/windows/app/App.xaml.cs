@@ -36,6 +36,7 @@ public partial class App
     public AppSettings Settings { get; private set; } = null!;
     public EngineController Engine { get; private set; } = null!;
     public StatusViewModel Status { get; private set; } = null!;
+    public UpdateService Updates { get; private set; } = null!;
 
     /// <summary>
     /// The last application the user typed in that is not 84Key itself, so the
@@ -85,6 +86,7 @@ public partial class App
         Settings = Store.Load();
         Engine = new EngineController(Settings, Store);
         Status = new StatusViewModel(Settings, Engine);
+        Updates = new UpdateService { BeforeRestart = PrepareForReplacement };
 
         // Trust what Windows will actually do at sign-in over what the file says.
         Settings.RunOnStartup = StartupManager.IsEnabled();
@@ -109,6 +111,15 @@ public partial class App
         };
 
         RefreshTray();
+
+        // Look for an update once, a while after start, without bothering the
+        // user: if there is one it is downloaded and offered in the tray menu.
+        if (Updates.IsInstalled)
+        {
+            var updateTimer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(2) };
+            updateTimer.Tick += async (_, _) => { updateTimer.Stop(); await Updates.CheckAsync(); };
+            updateTimer.Start();
+        }
 
         bool autostart = e.Args.Contains(StartupManager.AutostartArgument);
         if (e.Args.Contains(RestartedArgument))
@@ -136,6 +147,7 @@ public partial class App
             Settings = Store.Load();
             Engine = new EngineController(Settings, Store);
             Status = new StatusViewModel(Settings, Engine);
+            Updates = new UpdateService();
             Engine.Start(IntPtr.Zero, 0);
             await Diagnostics.RenderMode.RunAsync(this, folder);
         }
@@ -204,6 +216,23 @@ public partial class App
             menu.Items.Add(new Separator());
         }
 
+        if (Updates.CanApply)
+        {
+            var update = new MenuItem { Header = $"Khởi động lại để cập nhật lên {Updates.PendingVersion}" };
+            update.Click += (_, _) => Updates.ApplyAndRestart();
+            menu.Items.Add(update);
+        }
+        else if (Updates.IsInstalled)
+        {
+            var check = new MenuItem { Header = "Kiểm tra cập nhật…" };
+            check.Click += async (_, _) =>
+            {
+                ShowSettings(typeof(Views.Pages.AboutPage));
+                await Updates.CheckAsync();
+            };
+            menu.Items.Add(check);
+        }
+
         var settings = new MenuItem { Header = "Cài đặt…" };
         settings.Click += (_, _) => ShowSettings();
         var quit = new MenuItem { Header = "Thoát 84Key" };
@@ -252,6 +281,19 @@ public partial class App
         {
             // Settings still apply for this session; they just are not kept.
         }
+    }
+
+    /// <summary>
+    /// The updater is about to replace the program files and restart: save,
+    /// and let go of the native DLL and the keyboard hook first.
+    /// </summary>
+    private void PrepareForReplacement()
+    {
+        _saveTimer?.Stop();
+        Save();
+        Engine.Dispose();
+        _tray?.Dispose();
+        _tray = null;
     }
 
     /// <summary>Quit and start again, e.g. after the hook stopped responding.</summary>

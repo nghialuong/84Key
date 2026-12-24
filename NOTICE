@@ -40,6 +40,19 @@ Third-party data
    not incorporate, any external or scraped word list.
 
 
+3. WPF-UI  (Windows app only)
+   Copyright (c) Leszek Pomianowski and WPF UI Contributors.
+   Source:  https://github.com/lepoco/wpfui
+   License: MIT.
+   Fluent controls for the Windows Settings window.
+
+4. Velopack  (Windows app only)
+   Copyright (c) Velopack Ltd. and contributors.
+   Source:  https://github.com/velopack/velopack
+   License: MIT.
+   Installer and self-update for the Windows app.
+
+
 All other code in this repository, including the SwiftUI macOS
-application, is original work by The 84Key Authors and is licensed
-under GPLv3.
+application and the Windows host and application, is original work by
+The 84Key Authors and is licensed under GPLv3.
