@@ -105,6 +105,21 @@ jobs:
           name: screens-${{ matrix.arch }}
           path: out/screens
           if-no-files-found: warn
+      # The test programs themselves, so they can be run on a real Windows
+      # desktop (the ARM64 runner has none, so hook_test only ever ran on x64).
+      - name: Collect test programs
+        shell: bash
+        run: |
+          mkdir -p out/tests-${{ matrix.arch }}/cases out/tests-${{ matrix.arch }}/data
+          cp build/windows/Release/hook_test.exe build/windows/Release/translator_test.exe build/windows/Release/Key84Native.dll out/tests-${{ matrix.arch }}/
+          cp core/tests/cases/*.txt out/tests-${{ matrix.arch }}/cases/
+          cp core/data/*.dat out/tests-${{ matrix.arch }}/data/
+      - name: Upload test programs
+        uses: actions/upload-artifact@v4
+        with:
+          name: tests-${{ matrix.arch }}
+          path: out/tests-${{ matrix.arch }}
+          if-no-files-found: error
       - name: Upload the app
         uses: actions/upload-artifact@v4
         with:
