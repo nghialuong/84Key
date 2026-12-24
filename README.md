@@ -1,20 +1,25 @@
 # 84Key
 
-![84Key — Bộ gõ tiếng Việt cho macOS](docs/assets/banner.png)
+![84Key — Bộ gõ tiếng Việt cho macOS & Windows](docs/assets/banner.png)
 
 ![License: GPLv3](https://img.shields.io/badge/License-GPLv3-blue.svg)
 
 **Tiếng Việt** · [English](#english)
 
-84Key là bộ gõ tiếng Việt miễn phí, mã nguồn mở dành cho macOS.
+84Key là bộ gõ tiếng Việt miễn phí, mã nguồn mở dành cho **macOS** và **Windows**.
 
 Tên gọi "84Key" lấy cảm hứng từ mã vùng điện thoại quốc tế +84 của Việt Nam.
 84Key sử dụng lại engine gõ tiếng Việt viết bằng C++ của
 [OpenKey](https://github.com/tuyenvm/OpenKey) và đóng gói trong một ứng dụng
-SwiftUI hiện đại trên thanh menu, bổ sung hai cải tiến nổi bật: tự động nhận
-diện từ tiếng Anh và sửa lỗi đặt dấu trong Spotlight.
+gọn nhẹ: SwiftUI trên thanh menu của macOS, và một ứng dụng ở khay hệ thống
+trên Windows. Cải tiến nổi bật là tự động nhận diện từ tiếng Anh; bản macOS còn
+sửa lỗi đặt dấu trong Spotlight.
 
-> Hỗ trợ macOS; bản Windows đang thử nghiệm. Linux sẽ được hỗ trợ trong tương lai.
+| Nền tảng | Trạng thái | Tải về |
+|---|---|---|
+| macOS | Ổn định, đã ký và công chứng bởi Apple | [`84Key.dmg`](https://github.com/nghialuong/84Key/releases/latest) |
+| Windows 10/11 (x64, ARM64) | Thử nghiệm (beta), chưa ký số | [Bản "84Key for Windows"](https://github.com/nghialuong/84Key/releases) |
+| Linux | Chưa hỗ trợ | — |
 
 ## Tính năng
 
@@ -23,14 +28,20 @@ diện từ tiếng Anh và sửa lỗi đặt dấu trong Spotlight.
 - **Tự động nhận diện tiếng Anh** — khi bạn gõ một từ tiếng Anh trong kiểu
   Telex, 84Key nhận ra và bỏ qua việc bỏ dấu, nên những từ như "feed" hay
   "tools" hiển thị đúng mà không phải tắt bộ gõ.
-- **Sửa lỗi Spotlight** — sửa vị trí dấu trong Spotlight và các ứng dụng xử lý
-  sai chữ tổ hợp, nhờ Accessibility API của macOS.
-- **Ứng dụng thanh menu** — ứng dụng SwiftUI gọn nhẹ nằm trên thanh menu, có
-  phần cài đặt và hướng dẫn cấp quyền Trợ năng (Accessibility).
+- **Sửa lỗi Spotlight** (macOS) — sửa vị trí dấu trong Spotlight và các ứng dụng
+  xử lý sai chữ tổ hợp, nhờ Accessibility API của macOS.
+- **Gọn nhẹ, đúng chất từng hệ điều hành** — trên macOS là ứng dụng SwiftUI ở
+  thanh menu; trên Windows là biểu tượng V/E ở khay hệ thống với cửa sổ Cài đặt
+  kiểu Windows 11, theo giao diện sáng/tối của hệ thống.
+- **Đổi Việt/Anh nhanh** bằng phím tắt (mặc định Ctrl + Shift trên Windows) và
+  ghi nhớ ngôn ngữ theo từng ứng dụng.
+- **Tắt 84Key cho ứng dụng tuỳ chọn** (Windows) — dành cho trò chơi hoặc phần
+  mềm không hợp với bộ gõ.
 - **Nhiều bảng mã** — Unicode (mặc định), TCVN3, VNI-Windows, Unicode tổ hợp và
   CP1258.
-- **Tự động cập nhật** — ứng dụng tự kiểm tra và cài bản mới qua Sparkle, có chữ
-  ký EdDSA để xác minh; bạn cũng có thể kiểm tra thủ công từ menu.
+- **Tự động cập nhật** — ứng dụng tự kiểm tra và cài bản mới (Sparkle trên
+  macOS, có chữ ký EdDSA; Velopack trên Windows); bạn cũng có thể kiểm tra thủ
+  công, và tắt việc tự kiểm tra trên Windows.
 - **Không thu thập dữ liệu.**
 
 ## Quyền riêng tư
@@ -43,10 +54,14 @@ diện từ tiếng Anh và sửa lỗi đặt dấu trong Spotlight.
 - **Kết nối mạng duy nhất** là để kiểm tra bản cập nhật; xem
   [chính sách quyền riêng tư](docs/CODE_SIGNING_POLICY.md#privacy-policy).
 
-84Key cần quyền **Trợ năng (Accessibility)** của macOS để hoạt động, vì ứng
+Trên macOS, 84Key cần quyền **Trợ năng (Accessibility)** để hoạt động, vì ứng
 dụng dùng `CGEvent` tap để đọc và thay thế văn bản khi bạn gõ. Quyền này chỉ
 được dùng ngay trên máy để gõ tiếng Việt chính xác và sửa lỗi Spotlight. 84Key
 chủ động không can thiệp vào các ô nhập mật khẩu (secure input).
+
+Trên Windows, 84Key dùng một bộ bắt phím cấp thấp (keyboard hook) và không cần
+quyền Administrator. Bộ bắt phím không ghi, không lưu và không gửi nội dung bạn
+gõ.
 
 ## Tải về & cài đặt
 
@@ -70,12 +85,22 @@ chọn *Kiểm tra cập nhật…* trong menu để kiểm tra ngay.
 
 ### Windows (bản thử nghiệm)
 
-Bản Windows 10/11 (x64 và ARM64) đang ở giai đoạn thử nghiệm: dùng chung engine
-gõ với bản macOS, có biểu tượng ở khay hệ thống, cửa sổ Cài đặt và tự cập nhật.
-Tải bộ cài ở trang [Releases](https://github.com/nghialuong/84Key/releases)
-(bản "84Key for Windows"). Bộ cài chưa được ký số nên Windows SmartScreen sẽ
-cảnh báo ở lần chạy đầu. Cách cài, các giới hạn đã biết và cách build xem ở
-[`docs/WINDOWS.md`](docs/WINDOWS.md); chính sách ký số và quyền riêng tư ở
+Dành cho Windows 10 và 11, máy x64 hoặc ARM64.
+
+1. Vào trang [Releases](https://github.com/nghialuong/84Key/releases), mở bản
+   **"84Key for Windows"** mới nhất và tải `84Key-win-x64-Setup.exe` (máy
+   Windows on Arm thì tải `84Key-win-arm64-Setup.exe`).
+2. Chạy tệp vừa tải. Bộ cài **chưa được ký số** nên Windows SmartScreen sẽ hiện
+   "Windows protected your PC": bấm **More info**, rồi **Run anyway**. 84Key
+   cài riêng cho tài khoản của bạn, không cần quyền Administrator.
+3. 84Key tự mở và nằm ở khay hệ thống cạnh đồng hồ (biểu tượng **V** / **E**;
+   nếu không thấy, bấm mũi tên **^**). Nhấn **Ctrl + Shift** để đổi Việt/Anh.
+4. **Tắt các bộ gõ tiếng Việt khác** (UniKey, EVKey, OpenKey) và để bàn phím
+   Windows ở English; 84Key sẽ cảnh báo nếu phát hiện xung đột.
+
+Bản đã cài **tự cập nhật** lên bản mới. Các giới hạn đã biết (ví dụ Notepad của
+Windows 11 khi bật Spell check, cửa sổ chạy quyền Administrator) và cách build
+xem ở [`docs/WINDOWS.md`](docs/WINDOWS.md); chính sách ký số và quyền riêng tư ở
 [`docs/CODE_SIGNING_POLICY.md`](docs/CODE_SIGNING_POLICY.md).
 
 ### Linux
@@ -92,7 +117,10 @@ Chưa hỗ trợ — sẽ có trong tương lai.
   — danh sách từ tiếng Anh dùng cho tính năng nhận diện tiếng Anh (public
   domain / MIT).
 - **[Sparkle](https://github.com/sparkle-project/Sparkle)** — framework tự động
-  cập nhật trong ứng dụng (giấy phép MIT).
+  cập nhật trong ứng dụng macOS (giấy phép MIT).
+- **[WPF-UI](https://github.com/lepoco/wpfui)** và
+  **[Velopack](https://github.com/velopack/velopack)** — giao diện Fluent và bộ
+  cài/tự cập nhật của ứng dụng Windows (giấy phép MIT).
 
 ## Giấy phép
 
@@ -108,14 +136,19 @@ phép GPLv3.
 
 ![License: GPLv3](https://img.shields.io/badge/License-GPLv3-blue.svg)
 
-A free, open-source Vietnamese input method (bộ gõ tiếng Việt) for macOS.
+A free, open-source Vietnamese input method (bộ gõ tiếng Việt) for **macOS** and **Windows**.
 
 84Key takes its name from Vietnam's +84 international calling code. It reuses
 the proven [OpenKey](https://github.com/tuyenvm/OpenKey) C++ typing engine and
-wraps it in a modern SwiftUI menu-bar app, adding two flagship improvements:
-automatic English-word detection and a Spotlight diacritic-placement fix.
+wraps it in a small native app: a SwiftUI menu-bar app on macOS and a tray app
+on Windows. Its flagship improvement is automatic English-word detection; the
+macOS version also fixes diacritic placement in Spotlight.
 
-> macOS is supported; Windows is in beta. Linux is planned for the future.
+| Platform | Status | Download |
+|---|---|---|
+| macOS | Stable, signed and notarized by Apple | [`84Key.dmg`](https://github.com/nghialuong/84Key/releases/latest) |
+| Windows 10/11 (x64, ARM64) | Beta, not code-signed yet | ["84Key for Windows" releases](https://github.com/nghialuong/84Key/releases) |
+| Linux | Not supported yet | — |
 
 ## Features
 
@@ -124,15 +157,20 @@ automatic English-word detection and a Spotlight diacritic-placement fix.
 - **Smart automatic English detection** — when you type an English word in
   Telex, 84Key recognizes it and skips diacritic transformation, so words like
   "feed" or "tools" come out correctly without fighting the IME.
-- **Spotlight fix** — corrects diacritic placement inside Spotlight and other
-  apps that mishandle composed input, using the macOS Accessibility API.
-- **Menu-bar app** — a lightweight SwiftUI app that lives in your menu bar with
-  settings and a guided Accessibility onboarding flow.
+- **Spotlight fix** (macOS) — corrects diacritic placement inside Spotlight and
+  other apps that mishandle composed input, using the macOS Accessibility API.
+- **Small and native on each system** — a SwiftUI menu-bar app on macOS; on
+  Windows a V/E tray icon with a Windows 11-style Settings window that follows
+  the system light/dark theme.
+- **Quick Vietnamese/English switching** with a hotkey (Ctrl + Shift by default
+  on Windows), remembered per application.
+- **Per-application exclusion** (Windows) — for games or software that does not
+  get along with an input method.
 - **Multiple code tables** — Unicode (default), TCVN3, VNI-Windows, Unicode
   Compound, and CP1258.
-- **Automatic updates** — the app checks for and installs new versions via
-  Sparkle, verified with an EdDSA signature; you can also check on demand from the
-  menu.
+- **Automatic updates** — the app checks for and installs new versions (Sparkle
+  on macOS, verified with an EdDSA signature; Velopack on Windows); you can also
+  check on demand, and turn the automatic check off on Windows.
 - **No telemetry, ever** — 84Key does not phone home.
 
 ## Privacy
@@ -145,10 +183,13 @@ automatic English-word detection and a Spotlight diacritic-placement fix.
 - **The only network access** is the update check; see the
   [privacy policy](docs/CODE_SIGNING_POLICY.md#privacy-policy).
 
-84Key requires the macOS **Accessibility** permission to function, because it
-uses a `CGEvent` tap to read and replace text as you type. This permission is
+On macOS, 84Key requires the **Accessibility** permission to function, because
+it uses a `CGEvent` tap to read and replace text as you type. This permission is
 used solely on-device to deliver correct Vietnamese input and the Spotlight
 fix. 84Key intentionally avoids acting in secure-input/password fields.
+
+On Windows, 84Key uses a low-level keyboard hook and needs no administrator
+rights. The hook does not log, store or transmit what you type.
 
 ## Download & install
 
@@ -173,11 +214,23 @@ pick *Kiểm tra cập nhật…* from the menu to check immediately.
 
 ### Windows (beta)
 
-A Windows 10/11 build (x64 and ARM64) is in beta: the same typing engine as
-macOS, a tray icon, a Settings window and self-update. The installer is not
-code-signed, so Windows SmartScreen warns on first run. Download the installer
-from the [Releases](https://github.com/nghialuong/84Key/releases) page ("84Key
-for Windows"). Installation, known limitations and build instructions are in
+For Windows 10 and 11, x64 or ARM64.
+
+1. On the [Releases page](https://github.com/nghialuong/84Key/releases), open
+   the newest **"84Key for Windows"** release and download
+   `84Key-win-x64-Setup.exe` (`84Key-win-arm64-Setup.exe` on Windows on Arm).
+2. Run it. The installer is **not code-signed yet**, so Windows SmartScreen
+   shows "Windows protected your PC": choose **More info**, then **Run anyway**.
+   84Key installs for your account only and needs no administrator rights.
+3. 84Key starts and sits in the notification area next to the clock (a **V** /
+   **E** icon; if you do not see it, click the **^** arrow). Press
+   **Ctrl + Shift** to switch between Vietnamese and English.
+4. **Disable other Vietnamese IMEs** (UniKey, EVKey, OpenKey) and keep the
+   Windows keyboard on English; 84Key warns you when it detects a conflict.
+
+An installed copy **keeps itself up to date**. Known limitations (for example
+the Windows 11 Notepad with spell check on, and windows running as
+Administrator) and build instructions are in
 [`docs/WINDOWS.md`](docs/WINDOWS.md); the
 [code signing policy](docs/CODE_SIGNING_POLICY.md) covers signing and privacy.
 
@@ -188,6 +241,9 @@ Not supported yet — planned for the future.
 > Bundle identifier: `com.nghialuong.key84`.
 
 ## Building
+
+The Windows app has its own guide: [`docs/WINDOWS.md`](docs/WINDOWS.md#building).
+For macOS:
 
 Requirements: **macOS** with **Xcode** installed, and **[XcodeGen](https://github.com/yonsm/XcodeGen)**
 (`brew install xcodegen`) to generate the Xcode project.
@@ -233,6 +289,9 @@ builds do not. Pushing a `v*` tag publishes a notarized DMG — see
   MIT).
 - **[Sparkle](https://github.com/sparkle-project/Sparkle)** — the in-app
   auto-update framework (MIT).
+- **[WPF-UI](https://github.com/lepoco/wpfui)** and
+  **[Velopack](https://github.com/velopack/velopack)** — Fluent controls and the
+  installer/self-update of the Windows app (MIT).
 
 ## License
 
