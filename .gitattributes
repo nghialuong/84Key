@@ -1,0 +1,6 @@
+# windows-latest checks out with core.autocrlf=true. The dictionaries and test
+# fixtures are parsed byte-for-byte by the engine and its harnesses, so their
+# line endings must not depend on the machine that cloned the repo.
+core/data/** -text
+core/tests/cases/** text eol=lf
+*.sh text eol=lf
