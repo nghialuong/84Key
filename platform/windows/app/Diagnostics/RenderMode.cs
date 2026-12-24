@@ -48,6 +48,7 @@ internal static class RenderMode
             string tag = theme == ApplicationTheme.Light ? "light" : "dark";
             ApplicationThemeManager.Apply(theme);
 
+            app.LastForeignApp = string.Empty;
             app.Settings.SetExcludedApps(Array.Empty<string>());
             app.Status.SimulatedConflict = null;
             app.Status.RefreshConflicts();
@@ -70,6 +71,26 @@ internal static class RenderMode
             await Settle();
             Capture(window, Path.Combine(folder, $"{tag}-settings-01-overview-conflict.png"), log);
 
+            // The engine failed to start; then: it works but the dictionary is missing.
+            app.Status.SimulatedConflict = null;
+            app.Status.RefreshConflicts();
+            app.Status.SimulatedEngineError = "Không cài được bộ bắt phím của Windows. Hãy khởi động lại 84Key.";
+            app.Status.Refresh();
+            await Settle();
+            Capture(window, Path.Combine(folder, $"{tag}-settings-01-overview-error.png"), log);
+            var failed = new OnboardingWindow();
+            failed.Show();
+            await Settle();
+            Capture(failed, Path.Combine(folder, $"{tag}-onboarding-error.png"), log);
+            failed.Close();
+            app.Status.SimulatedEngineError = null;
+            app.Status.SimulatedEngineWarning = "Không đọc được từ điển tiếng Anh, nên 84Key chưa phân biệt được từ tiếng Anh. Gõ tiếng Việt vẫn hoạt động bình thường. Cài lại 84Key để khắc phục.";
+            app.Status.Refresh();
+            await Settle();
+            Capture(window, Path.Combine(folder, $"{tag}-settings-01-overview-degraded.png"), log);
+            app.Status.SimulatedEngineWarning = null;
+            app.Status.Refresh();
+
             app.Settings.IsVietnamese = false;
             await Settle();
             Capture(window, Path.Combine(folder, $"{tag}-settings-01-overview-english.png"), log);
@@ -88,14 +109,52 @@ internal static class RenderMode
             await Settle();
             Capture(window, Path.Combine(folder, $"{tag}-settings-05-compatibility-list.png"), log);
 
+            // What the list says after each kind of attempt.
+            if (FindDescendant<CompatibilityPage>(window, _ => true) is { } compatibility)
+            {
+                foreach ((string state, string input) in new[] { ("added", "zalo"), ("duplicate", "game.exe"), ("invalid", "a|b") })
+                {
+                    compatibility.TryAddForRender(input);
+                    await Settle();
+                    Capture(window, Path.Combine(folder, $"{tag}-settings-05-compatibility-{state}.png"), log);
+                }
+            }
+
             // VNI selected: the Telex-only options must read as unavailable.
             app.Settings.InputType = 1;
+            app.Settings.CheckSpelling = false;
+            window.ShowPage(typeof(OverviewPage));
+            await Settle();
+            Capture(window, Path.Combine(folder, $"{tag}-settings-01-overview-vni.png"), log);
+            window.ShowPage(typeof(SmartPage));
+            await Settle();
+            Capture(window, Path.Combine(folder, $"{tag}-settings-04-smart-vni.png"), log);
+            window.ShowPage(typeof(VietnamesePage));
+            await Settle();
+            Capture(window, Path.Combine(folder, $"{tag}-settings-03-vietnamese-vni.png"), log);
             window.ShowPage(typeof(VietnamesePage));
             await Settle();
             if (SettingsWindow.FindScrollViewer(window) is { } vniScroller) vniScroller.ScrollToEnd();
             await Settle();
             Capture(window, Path.Combine(folder, $"{tag}-settings-03-vietnamese-vni-end.png"), log);
             app.Settings.InputType = 0;
+            app.Settings.CheckSpelling = true;
+
+            // No shortcut set.
+            int savedKey = app.Settings.SwitchKeyValue;
+            app.Settings.SwitchKeyValue = 0;
+            window.ShowPage(typeof(ShortcutsPage));
+            await Settle();
+            Capture(window, Path.Combine(folder, $"{tag}-settings-07-shortcuts-none.png"), log);
+            app.Settings.SwitchKeyValue = savedKey;
+
+            // Maximized: the column must stay at the left, not drift to the centre.
+            window.WindowState = WindowState.Maximized;
+            window.ShowPage(typeof(OverviewPage));
+            await Settle();
+            Capture(window, Path.Combine(folder, $"{tag}-settings-01-overview-maximized.png"), log);
+            window.WindowState = WindowState.Normal;
+            await Settle();
 
             window.ShowPage(typeof(ShortcutsPage));
             await Settle();

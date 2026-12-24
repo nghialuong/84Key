@@ -6,7 +6,7 @@
       Title="Gõ tiếng Việt">
     <StackPanel Style="{StaticResource PageRoot}">
         <TextBlock Style="{StaticResource PageTitle}" Text="Gõ tiếng Việt" />
-        <TextBlock Style="{StaticResource PageSubtitle}" Text="Tinh chỉnh cách đặt dấu và gõ tắt tiếng Việt." />
+        <TextBlock Style="{StaticResource PageSubtitle}" Text="Tinh chỉnh chính tả, cách đặt dấu và gõ nhanh." />
 
         <TextBlock Style="{StaticResource SectionHeader}" Text="Chính tả" />
         <c:SettingCard Title="Kiểm tra chính tả" Description="Chỉ bỏ dấu khi các chữ đã gõ tạo thành âm tiết tiếng Việt hợp lệ.">
@@ -19,16 +19,16 @@
         <c:SettingCard Title="Cho phép Z / F / W / J là chữ cái" Description="Coi z, f, w, j là phụ âm hợp lệ, để gõ tên riêng và từ mượn.">
             <ui:ToggleSwitch IsChecked="{Binding AllowZFWJ}" />
         </c:SettingCard>
+        <c:SettingCard Title="Viết hoa chữ cái đầu" Description="Tự viết hoa chữ đầu câu.">
+            <ui:ToggleSwitch IsChecked="{Binding UpperCaseFirstChar}" />
+        </c:SettingCard>
 
         <TextBlock Style="{StaticResource SectionHeader}" Text="Đặt dấu" />
         <c:SettingCard Title="Chính tả hiện đại (oà, uý)" Description="Tắt để đặt dấu kiểu cũ: òa, úy.">
             <ui:ToggleSwitch IsChecked="{Binding ModernOrthography}" />
         </c:SettingCard>
-        <c:SettingCard Title="Bỏ dấu tự do">
+        <c:SettingCard Title="Bỏ dấu tự do" Description="Giữ dấu ở nguyên âm bạn gõ, không tự chuyển về vị trí chuẩn của từ.">
             <ui:ToggleSwitch IsChecked="{Binding FreeMark}" />
-        </c:SettingCard>
-        <c:SettingCard Title="Viết hoa chữ cái đầu" Description="Tự viết hoa chữ đầu câu.">
-            <ui:ToggleSwitch IsChecked="{Binding UpperCaseFirstChar}" />
         </c:SettingCard>
 
         <TextBlock Style="{StaticResource SectionHeader}" Text="Gõ nhanh" />
@@ -36,10 +36,10 @@
                        IsEnabled="{Binding IsTelex}">
             <ui:ToggleSwitch IsChecked="{Binding QuickTelex}" />
         </c:SettingCard>
-        <c:SettingCard Title="Phụ âm đầu nhanh (f→ph, j→gi, w→qu)">
+        <c:SettingCard Title="Phụ âm đầu nhanh (f→ph, j→gi, w→qu)" Description="Gõ một phím ở đầu từ để ra phụ âm ghép.">
             <ui:ToggleSwitch IsChecked="{Binding QuickStartConsonant}" />
         </c:SettingCard>
-        <c:SettingCard Title="Phụ âm cuối nhanh (g→ng, h→nh, k→ch)">
+        <c:SettingCard Title="Phụ âm cuối nhanh (g→ng, h→nh, k→ch)" Description="Gõ một phím ở cuối từ để ra phụ âm ghép.">
             <ui:ToggleSwitch IsChecked="{Binding QuickEndConsonant}" />
         </c:SettingCard>
     </StackPanel>

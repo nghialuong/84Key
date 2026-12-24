@@ -25,6 +25,12 @@ public sealed class EngineController : IDisposable
     /// <summary>Why the engine could not start, for the user; null when it did.</summary>
     public string? StartError { get; private set; }
 
+    /// <summary>
+    /// Typing works but something is degraded (the English dictionary did not
+    /// load). Not an error: Vietnamese typing is unaffected.
+    /// </summary>
+    public string? StartWarning { get; private set; }
+
     public EngineController(AppSettings settings, SettingsStore store)
     {
         _settings = settings;
@@ -60,9 +66,10 @@ public sealed class EngineController : IDisposable
             _settings.OptionChanged += OnOptionChanged;
             _settings.PropertyChanged += OnSettingsPropertyChanged;
             State = Key84Native.GetState();
-            StartError = dictionaries
+            StartError = null;
+            StartWarning = dictionaries
                 ? null
-                : "Không đọc được từ điển tiếng Anh; tính năng tự động nhận diện tiếng Anh tạm tắt.";
+                : "Không đọc được từ điển tiếng Anh, nên 84Key chưa phân biệt được từ tiếng Anh. Gõ tiếng Việt vẫn hoạt động bình thường. Cài lại 84Key để khắc phục.";
             return true;
         }
         catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException or BadImageFormatException)

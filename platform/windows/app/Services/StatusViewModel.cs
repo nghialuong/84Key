@@ -21,13 +21,28 @@ public sealed class StatusViewModel : INotifyPropertyChanged
     public string? ConflictMessage { get; private set; }
     public bool HasConflict => ConflictMessage is not null;
 
-    public string? EngineError => _engine.StartError;
-    public bool HasEngineError => _engine.StartError is not null;
+    /// <summary>Screenshot mode only: show the failed-to-start state without breaking the engine.</summary>
+    internal string? SimulatedEngineError { get; set; }
+    internal string? SimulatedEngineWarning { get; set; }
+
+    public string? EngineError => SimulatedEngineError ?? _engine.StartError;
+    public bool HasEngineError => EngineError is not null;
+    public bool IsWorking => !HasEngineError;
+
+    public string? EngineWarning => SimulatedEngineWarning ?? _engine.StartWarning;
+    public bool HasEngineWarning => EngineWarning is not null && !HasEngineError;
+
+    /// <summary>Label of the welcome window's main button.</summary>
+    public string WelcomeButton => HasEngineError ? "Đóng" : "Bắt đầu gõ";
+
+    internal void Refresh() => RaiseAll();
 
     public bool IsPausedElevated => _engine.IsPausedElevated;
     public bool IsPausedExcluded => _engine.IsPausedExcluded;
 
-    public string LanguageTitle => _settings.IsVietnamese ? "Tiếng Việt đang bật" : "Tiếng Việt đang tắt";
+    public string LanguageTitle =>
+        HasEngineError ? "Chưa hoạt động" :
+        _settings.IsVietnamese ? "Tiếng Việt đang bật" : "Tiếng Việt đang tắt";
     public string ToggleLabel => _settings.IsVietnamese ? "Chuyển sang tiếng Anh" : "Chuyển sang tiếng Việt";
 
     /// <summary>First line of the welcome window; says "ready" only when it is.</summary>

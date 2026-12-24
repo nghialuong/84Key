@@ -16,6 +16,7 @@ public partial class OnboardingWindow
         SystemThemeWatcher.Watch(this);
         DataContext = App.Current.Settings;
         StatusPanel.DataContext = App.Current.Status;
+        DoneButton.DataContext = App.Current.Status;
         Loaded += (_, _) => App.Current.Status.BeginWatching();
         Closed += (_, _) =>
         {

@@ -15,7 +15,7 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <ui:TitleBar Grid.Row="0" Title="Chào mừng đến với 84Key" ShowMaximize="False" ShowMinimize="False">
+        <ui:TitleBar Grid.Row="0" Title="84Key" ShowMaximize="False" ShowMinimize="False">
             <ui:TitleBar.Icon>
                 <ui:ImageIcon Source="/Assets/app-256.png" />
             </ui:TitleBar.Icon>
@@ -40,7 +40,11 @@
                             Message="{Binding EngineError}"
                             IsOpen="{Binding HasEngineError, Mode=OneWay}" />
                 <ui:InfoBar Margin="0,0,0,8" IsClosable="False" Severity="Warning"
-                            Title="Hãy tắt bộ gõ tiếng Việt khác"
+                            Title="Tự động nhận diện tiếng Anh tạm tắt"
+                            Message="{Binding EngineWarning}"
+                            IsOpen="{Binding HasEngineWarning, Mode=OneWay}" />
+                <ui:InfoBar Margin="0,0,0,8" IsClosable="False" Severity="Warning"
+                            Title="Có bộ gõ khác đang hoạt động"
                             Message="{Binding ConflictMessage}"
                             IsOpen="{Binding HasConflict, Mode=OneWay}" />
                 <ui:HyperlinkButton Margin="0,-4,0,8" Padding="0" Content="Mở cài đặt ngôn ngữ của Windows"
@@ -52,8 +56,8 @@
                            Description="Nhấn phím tắt, hoặc bấm biểu tượng V/E ở khay hệ thống (cạnh đồng hồ).">
                 <TextBlock Style="{StaticResource ValueText}" Text="{Binding SwitchKeyText}" />
             </c:SettingCard>
-            <c:SettingCard Title="Tự động nhận diện tiếng Anh"
-                           Description="Gõ “code”, “project” mà không cần chuyển sang tiếng Anh.">
+            <c:SettingCard Title="Tự động nhận diện tiếng Anh" IsEnabled="{Binding IsTelex}"
+                           Description="Gõ “code”, “project” mà không cần chuyển sang tiếng Anh. Chỉ áp dụng cho kiểu gõ Telex.">
                 <ui:ToggleSwitch IsChecked="{Binding AutoDetectEnglish}" AutomationProperties.Name="Tự động nhận diện tiếng Anh" />
             </c:SettingCard>
             <c:SettingCard Title="Khởi động 84Key khi đăng nhập"
@@ -63,7 +67,8 @@
 
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
                 <ui:Button Content="Mở Cài đặt" Click="OnOpenSettings" />
-                <ui:Button Margin="8,0,0,0" Content="Bắt đầu gõ" Appearance="Primary" IsDefault="True" Click="OnDone" />
+                <ui:Button x:Name="DoneButton" Margin="8,0,0,0" Content="{Binding WelcomeButton}" Appearance="Primary"
+                           IsDefault="True" IsCancel="True" Click="OnDone" />
             </StackPanel>
         </StackPanel>
     </Grid>

@@ -14,6 +14,12 @@
                         Title="84Key chưa hoạt động"
                         Message="{Binding EngineError}"
                         IsOpen="{Binding HasEngineError, Mode=OneWay}" />
+            <ui:Button Margin="0,6,0,0" Content="Khởi động lại 84Key" Appearance="Primary" Click="OnRestart"
+                       Visibility="{Binding HasEngineError, Converter={StaticResource BoolToVisibility}}" />
+            <ui:InfoBar Margin="0,8,0,0" IsClosable="False" Severity="Warning"
+                        Title="Tự động nhận diện tiếng Anh tạm tắt"
+                        Message="{Binding EngineWarning}"
+                        IsOpen="{Binding HasEngineWarning, Mode=OneWay}" />
             <ui:InfoBar Margin="0,8,0,0" IsClosable="False" Severity="Warning"
                         Title="Có bộ gõ khác đang hoạt động"
                         Message="{Binding ConflictMessage}"
@@ -24,7 +30,8 @@
 
             <TextBlock Style="{StaticResource SectionHeader}" Text="Trạng thái" />
             <c:SettingCard Title="84Key" Description="{Binding LanguageTitle}">
-                <ui:Button Content="{Binding ToggleLabel}" Click="OnToggleLanguage" MinWidth="170" />
+                <ui:Button Content="{Binding ToggleLabel}" Click="OnToggleLanguage" MinWidth="170"
+                           IsEnabled="{Binding IsWorking}" />
             </c:SettingCard>
         </StackPanel>
         <c:SettingCard Title="Phím tắt chuyển Việt/Anh" Description="{Binding SwitchKeyText}">
@@ -32,7 +39,8 @@
         </c:SettingCard>
 
         <TextBlock Style="{StaticResource SectionHeader}" Text="Cài đặt nhanh" />
-        <c:SettingCard Title="Tự động nhận diện tiếng Anh" Description="Gõ từ tiếng Anh mà không cần chuyển sang tiếng Anh.">
+        <c:SettingCard Title="Tự động nhận diện tiếng Anh" IsEnabled="{Binding IsTelex}"
+                       Description="Gõ từ tiếng Anh mà không cần chuyển sang tiếng Anh. Chỉ áp dụng cho kiểu gõ Telex.">
             <ui:ToggleSwitch IsChecked="{Binding AutoDetectEnglish}" AutomationProperties.Name="Tự động nhận diện tiếng Anh" />
         </c:SettingCard>
         <c:SettingCard Title="Phím chuyển thông minh" Description="Ghi nhớ Việt/Anh theo từng ứng dụng.">

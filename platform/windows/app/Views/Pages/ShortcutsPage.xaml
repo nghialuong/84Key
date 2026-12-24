@@ -12,8 +12,9 @@
         <c:SettingCard Title="Phím tắt chuyển Việt/Anh" Description="Áp dụng trong mọi ứng dụng.">
             <StackPanel Orientation="Horizontal">
                 <c:ShortcutRecorder Value="{Binding SwitchKeyValue}" RecordingChanged="OnRecordingChanged" />
-                <ui:Button Margin="8,0,0,0" Content="Mặc định" Click="OnResetDefault"
-                           ToolTip="Đặt lại thành Ctrl + Shift" />
+                <ui:Button x:Name="DefaultButton" Margin="8,0,0,0" Content="Mặc định" Click="OnResetDefault"
+                           ToolTip="Đặt lại thành Ctrl + Shift"
+                           AutomationProperties.Name="Đặt lại phím tắt mặc định Ctrl + Shift" />
             </StackPanel>
         </c:SettingCard>
         <TextBlock Style="{StaticResource Footnote}"

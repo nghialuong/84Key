@@ -11,6 +11,8 @@ public partial class OverviewPage
         StatusPanel.DataContext = App.Current.Status;
     }
 
+    private void OnRestart(object sender, RoutedEventArgs e) => App.Current.Restart();
+
     private void OnChangeShortcut(object sender, RoutedEventArgs e) =>
         App.Current.ShowSettings(typeof(ShortcutsPage));
 

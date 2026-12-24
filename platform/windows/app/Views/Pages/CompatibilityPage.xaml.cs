@@ -60,6 +60,9 @@ public partial class CompatibilityPage
     {
         FeedbackText.Text = message;
         FeedbackText.Visibility = message.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+        // WPF only announces a live region when told it changed.
+        System.Windows.Automation.Peers.UIElementAutomationPeer.CreatePeerForElement(FeedbackText)?
+            .RaiseAutomationEvent(System.Windows.Automation.Peers.AutomationEvents.LiveRegionChanged);
     }
 
     private void OnRemove(object sender, RoutedEventArgs e)
@@ -72,6 +75,13 @@ public partial class CompatibilityPage
     }
 
     private void OnAdd(object sender, RoutedEventArgs e) => AddFromBox();
+
+    /// <summary>Screenshot mode: type a name and press Add.</summary>
+    internal void TryAddForRender(string text)
+    {
+        ExeBox.Text = text;
+        AddFromBox();
+    }
 
     private void OnExeBoxKeyDown(object sender, KeyEventArgs e)
     {

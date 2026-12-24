@@ -104,7 +104,7 @@ Every option lives under the name of its engine global on both platforms.
 | `vSwitchKeyStatus` | ✓ (⌃⌘Space) | ✓ (Ctrl+Shift) | same encoding, platform default |
 | run at sign-in | SMAppService | HKCU Run key | platform-local |
 | `vFixSpotlight` | ✓ | — | macOS only: works around Spotlight's text field |
-| `vOtherLanguage` | ✓ | — | not implemented in the Windows host yet |
+| `vOtherLanguage` | ✓ | — | planned; until then the app warns when the Windows keyboard itself is Vietnamese, but does not step aside for other IMEs (Chinese, Japanese, Korean) |
 | `vUseMacro` | switch only | — | no macro editor on either platform; hidden on Windows until there is one |
 | `vSendKeyStepByStep` | internal | ✓ | Windows exposes it as a compatibility switch |
 | excluded applications | — | ✓ | Windows only |

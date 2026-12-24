@@ -80,6 +80,7 @@
                                 <Trigger Property="IsEnabled" Value="False">
                                     <Setter TargetName="TitleText" Property="Foreground"
                                             Value="{DynamicResource TextFillColorDisabledBrush}" />
+                                    <Setter TargetName="DescriptionText" Property="Opacity" Value="0.7" />
                                 </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
@@ -88,7 +89,9 @@
             </Style>
             <Style x:Key="PageRoot" TargetType="StackPanel">
                 <Setter Property="Margin" Value="32,24,32,32" />
-                <Setter Property="MaxWidth" Value="1000" />
+                <!-- Rows fill the content area. A MaxWidth here would centre the
+                     column on a wide window (WPF centres a stretched element
+                     that hits its maximum), unlike Windows 11 Settings. -->
                 <Setter Property="HorizontalAlignment" Value="Stretch" />
             </Style>
         </ResourceDictionary>

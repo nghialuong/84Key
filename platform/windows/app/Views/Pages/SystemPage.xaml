@@ -6,7 +6,7 @@
       Title="Hệ thống">
     <StackPanel Style="{StaticResource PageRoot}">
         <TextBlock Style="{StaticResource PageTitle}" Text="Hệ thống" />
-        <TextBlock Style="{StaticResource PageSubtitle}" Text="Khởi động cùng Windows và cách chuyển ngôn ngữ." />
+        <TextBlock Style="{StaticResource PageSubtitle}" Text="Khởi động cùng Windows và cách chuyển Việt/Anh." />
 
         <TextBlock Style="{StaticResource SectionHeader}" Text="Khởi động" />
         <c:SettingCard Title="Khởi động 84Key khi đăng nhập"

@@ -195,7 +195,7 @@ public partial class App
         menu.Items.Add(new Separator());
 
         string? notice =
-            Engine.StartError is not null ? "84Key chưa hoạt động" :
+            Status.HasEngineError ? "84Key chưa hoạt động" :
             Status.IsPausedElevated ? "Tạm dừng trong ứng dụng Administrator" :
             Status.IsPausedExcluded ? "Đang tắt cho ứng dụng này" : null;
         if (notice is not null)

@@ -38,7 +38,7 @@
         <TextBlock Style="{StaticResource Footnote}"
                    Text="84Key được phát hành theo giấy phép GPLv3. Engine gõ tiếng Việt dựa trên OpenKey của Mai Vũ Tuyên." />
 
-        <TextBlock Style="{StaticResource Footnote}" Margin="2,24,0,0"
+        <TextBlock Style="{StaticResource Footnote}" Margin="0,24,0,0"
                    Text="Phát triển bởi nghialuong với tất cả trái tim." />
     </StackPanel>
 </Page>
