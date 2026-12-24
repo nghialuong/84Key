@@ -108,16 +108,36 @@ static void applyAppOutput(u32string& buf, vKeyHookState* st, uint16_t triggerCh
         buf.push_back((char32_t)triggerChar);
 }
 
+// Press Backspace. The host doesn't synthesise anything for a plain delete: for
+// vDoNothing (extCode 2) InputController.mm returns the event, so the OS removes
+// the character itself. Anything else decodes like a normal correction, with no
+// trigger character to append.
+static void pressBackspace(u32string& buf, vKeyHookState* st) {
+    vKeyHandleEvent(vKeyEvent::Keyboard, vKeyEventState::KeyDown, (Uint16)KEY_DELETE, 0, false);
+    if (st->code == vDoNothing) {
+        if (!buf.empty()) buf.pop_back();
+        return;
+    }
+    applyAppOutput(buf, st, 0);
+}
+
 // Type `keys` from a clean engine state; return the visible text. Uppercase = Shift.
+// The token "{BS}" presses Backspace — spelled out rather than given a punctuation
+// character, so every key the engine handles (including "<") stays testable.
 static u32string typeFresh(vKeyHookState* st, const string& keys) {
     vKeyInit();
     u32string buf;
-    for (char ch : keys) {
+    for (size_t i = 0; i < keys.size(); i++) {
+        if (keys.compare(i, 4, "{BS}") == 0) {
+            pressBackspace(buf, st);
+            i += 3;
+            continue;
+        }
         bool caps = false;
-        int kc = asciiToKey(ch, caps);
+        int kc = asciiToKey(keys[i], caps);
         if (kc < 0) continue; // unsupported character
         vKeyHandleEvent(vKeyEvent::Keyboard, vKeyEventState::KeyDown, (Uint16)kc, caps ? 1 : 0, false);
-        uint16_t literal = (uint16_t)(unsigned char)ch; // doNothing / restore trigger
+        uint16_t literal = (uint16_t)(unsigned char)keys[i]; // doNothing / restore trigger
         applyAppOutput(buf, st, literal);
     }
     return buf;
@@ -249,7 +269,14 @@ static string vietToTelex(const u32string& s) {
     return out;
 }
 
-static void runFixtureFile(vKeyHookState* st, const string& path, const string& name) {
+// Fixtures that gate the build rather than just reporting. Article round-trips are
+// report-only (prose is full of judgement calls), but a regression fixture that
+// pins a specific defect has to be able to fail the build.
+static bool isGatedFixture(const string& name) {
+    return name == "backspace_restore.txt";
+}
+
+static void runFixtureFile(vKeyHookState* st, const string& path, const string& name, bool gated) {
     FILE* f = fopen(path.c_str(), "rb");
     if (!f) return;
     string data; char b[65536]; size_t r;
@@ -303,14 +330,15 @@ static void runFixtureFile(vKeyHookState* st, const string& path, const string& 
         vAutoDetectEnglish = savedDetect; vUseModernOrthography = savedModern;
         string exp = rstripWs(expected);
         bool ok = (got == exp);
-        if (ok) { g_fixPass++; filePass++; }
+        if (ok) { (gated ? g_pass : g_fixPass)++; filePass++; }
         else {
-            g_fixFail++; fileFail++;
+            (gated ? g_fail : g_fixFail)++; fileFail++;
             printf("    [FAIL] %s:%d  \"%s\" -> \"%s\"  (expect \"%s\")\n",
                    name.c_str(), lineNo, rstripWs(keys).c_str(), got.c_str(), exp.c_str());
         }
     }
-    printf("  %-24s %d/%d passed\n", name.c_str(), filePass, filePass + fileFail);
+    printf("  %-24s %d/%d passed%s\n", name.c_str(), filePass, filePass + fileFail,
+           gated ? "  (gating)" : "");
 }
 
 static void runFixtures(vKeyHookState* st, const char* dir) {
@@ -328,9 +356,11 @@ static void runFixtures(vKeyHookState* st, const char* dir) {
     if (files.empty()) return;
     sort(files.begin(), files.end());
     printf("\n== Article fixtures (%s/*.txt) ==\n", dir);
-    for (const string& n : files) runFixtureFile(st, string(dir) + "/" + n, n);
+    for (const string& n : files)
+        runFixtureFile(st, string(dir) + "/" + n, n, isGatedFixture(n));
     resetFixtureOptions();
-    printf("  fixtures total: %d passed, %d failed (report-only — not part of the gate)\n",
+    printf("  fixtures total: %d passed, %d failed (report-only — not part of the gate;\n"
+           "                  files marked (gating) are counted in the gate instead)\n",
            g_fixPass, g_fixFail);
 }
 
@@ -468,6 +498,76 @@ static void checkAlternateKeyOrdersStayVietnamese(vKeyHookState* st) {
 // it. restoreEnglishAtBreak()'s `differs` check is what guarantees that; without it
 // every clean compound would fire a pointless backspace+retype burst at each word
 // break, and that burst is exactly what misbehaves in browsers and Spotlight.
+// The dictionary stores one Telex spelling per syllable, but Telex accepts several
+// for the same word: "sướng" is "suwowngs" in the file, yet "suowngs", "suonwgs" and
+// "suongws" all type it. Anything that judges a word by its raw keys therefore calls
+// those spellings non-Vietnamese — and dropDoubledToneAtBreak() then strips the mark
+// of every one whose initial consonant happens to be its tone letter, which is the
+// whole s-/r-/x-/f-/j- class. That was the reported bug, found only from a trace of
+// the real app because every case here used the canonical spelling.
+//
+// The oracle is the same word typed with detection OFF, so it cannot drift; English
+// detection must never change what a Vietnamese word looks like, whichever of its
+// spellings was typed.
+static void checkAlternateSpellingsKeepTheirMark(vKeyHookState* st) {
+    FILE* f = fopen("../data/viet_telex.dat", "rb");
+    if (!f) { printf("  [FAIL] C-alt cannot open viet_telex.dat\n"); g_fail++; return; }
+    char line[128];
+    int typed = 0, lost = 0;
+    string firstLoss;
+    while (fgets(line, sizeof line, f)) {
+        string w(line);
+        while (!w.empty() && (w.back() == '\n' || w.back() == '\r')) w.pop_back();
+        if (w.size() < 3) continue;
+        // Only words that can trip the doubled-tone count: a tone key at the end
+        // that also appears somewhere earlier in the keys.
+        if (string("sfrxj").find(w.back()) == string::npos) continue;
+        if (w.find(w.back()) == w.size() - 1) continue;
+
+        vector<string> variants;
+        // the vowel modifier moved to the end ("suwowngs" -> "suowngs" needs the
+        // pair form, so also drop a doubled modifier down to one)
+        for (size_t k = 0; k + 1 < w.size(); k++)
+            if (string("waeo").find(w[k]) != string::npos)
+                variants.push_back(w.substr(0, k) + w.substr(k + 1));
+        for (size_t k = 0; k + 1 < w.size(); k++)
+            if (string("waeo").find(w[k]) != string::npos)
+                variants.push_back(w.substr(0, k) + w.substr(k + 1, w.size() - k - 2) + w[k] + w.back());
+
+        for (const string& v : variants) {
+            if (v == w || v.size() < 3) continue;
+            vAutoDetectEnglish = 0;
+            string off = toUtf8(typeFresh(st, v + " "));
+            string canonical = toUtf8(typeFresh(st, w + " "));
+            string midOff = toUtf8(typeFresh(st, v));
+            vAutoDetectEnglish = 1;
+            string on = toUtf8(typeFresh(st, v + " "));
+            string midOn = toUtf8(typeFresh(st, v));
+            // Only spellings that actually produce the word are evidence; the
+            // generator also emits strings that mean something else entirely.
+            if (off != canonical) continue;
+            // And only the word break is in scope. Where English detection already
+            // claimed the word while it was being typed — "remer" is on the way to
+            // "remember" — deferring to English is the design, and this check has
+            // nothing to say about it.
+            if (midOff != midOn) continue;
+            typed++;
+            if (off != on && lost++ == 0)
+                firstLoss = v + " -> \"" + on + "\" (want \"" + off + "\")";
+        }
+    }
+    fclose(f);
+    // A floor, not a tolerance: if the filter above ever collapses, this fires
+    // instead of the check silently passing on an empty set.
+    const int kMinChecked = 200;
+    bool ok = (lost == 0 && typed >= kMinChecked);
+    printf("  [%s] C-alt %d alternate spellings keep their mark with detection on%s\n",
+           ok ? "PASS" : "FAIL", typed,
+           lost ? (" (" + firstLoss + ")").c_str()
+                : (typed < kMinChecked ? " — examined too few, the filter went vacuous" : ""));
+    ok ? g_pass++ : g_fail++;
+}
+
 static void checkCleanCompoundEmitsNothing(vKeyHookState* st) {
     vKeyInit();
     const char* keys = "imagegen ";
@@ -538,12 +638,30 @@ int main() {
         {"W6", "nam",       "nam"},
         {"W7", "ddays",     "đáy"},
         {"W8", "ddaays",    "đấy"},     // â needs doubled a
+        // W9-W13: the fast-typing report ("sướng" -> "sương", "triển" -> "triên").
+        // The host decode is what these exercise: a tone landing on ươ/iê rewrites
+        // from the first vowel, so bsp/ncc are 4-5 wide — the widest burst a normal
+        // word produces, and the one the report says goes missing.
+        {"W9",  "suwowngs",  "sướng"},
+        {"W10", "suowngs",   "sướng"},
+        {"W11", "suongws",   "sướng"},
+        {"W12", "trieenr",   "triển"},
+        {"W13", "truwowngs", "trướng"},
     };
     for (auto& c : words) run(st, c);
 
     printf("\n== English auto-detection (app decode, restore at break) ==\n");
     vAutoDetectEnglish = 1;
     Case english[] = {
+        // The reported bug, from a trace of the real app. Telex accepts several key
+        // orders for ươ; the dictionary stores only the canonical "suwowngs", so the
+        // other two are not found by the raw-keys lookup dropDoubledToneAtBreak()
+        // guards on. Both then look like a doubled tone key — because the word's own
+        // initial consonant IS the tone letter — and lose their mark at the break.
+        {"E-alt1", "suowngs ", "sướng "},   // uow: one w for the pair
+        {"E-alt2", "suonwgs ", "sướng "},   // w after the coda
+        {"E-alt3", "suongws ", "sướng "},
+        {"E-alt4", "rooif ",   "rồi "},
         {"E-prj", "project ", "project "},
         {"E-gun", "guns ",    "guns "},
         {"E-ggl", "google ",  "google "},
@@ -618,6 +736,7 @@ int main() {
     checkCompoundNeverOverridesVietnamese(st);
     checkAlternateKeyOrdersStayVietnamese(st);
     checkCleanCompoundEmitsNothing(st);
+    checkAlternateSpellingsKeepTheirMark(st);
     vAutoDetectEnglish = 0;
 
     // User-supplied articles / cases dropped into core/tests/cases/*.txt

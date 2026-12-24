@@ -43,3 +43,7 @@ c++ -std=c++14 -O2 -o "$OUT" engine_test.cpp "${ENGINE_OBJ[@]}"
 SIM="$BUILD/typing_sim_test"
 c++ -std=c++17 -O2 -o "$SIM" typing_sim_test.cpp "${ENGINE_OBJ[@]}"
 "$SIM"
+
+# Invariants of the macOS send layer (source-level — nothing here can call
+# CGEvent, and the properties they guard only fail under load in a real app).
+bash ../../platform/macos/tests/send_invariants_test.sh
