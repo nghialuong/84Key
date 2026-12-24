@@ -276,6 +276,17 @@ bool Translator::keyDown(const KeyPress& key, const TargetApp& app) {
 
         bool stepped = vSendKeyStepByStep != 0;
 
+        // Select-and-overwrite: one replace operation in the application
+        // instead of a delete followed by an insert. Only when there is text
+        // to type over the selection, and only for the precomposed Unicode
+        // table, where one character on screen is one step of the caret.
+        if (app.replaceBySelection && !paced && !stepped && vCodeTable == 0 &&
+            backspaces > 0 && backspaces < MAX_BUFF &&
+            (_state->newCharCount > 0 || code != vWillProcess)) {
+            _sink.selectLeft(backspaces, key.shift);
+            backspaces = 0;
+        }
+
         if (backspaces > 0 && backspaces < MAX_BUFF) {
             for (int i = 0; i < backspaces; i++) {
                 sendBackspace(app);

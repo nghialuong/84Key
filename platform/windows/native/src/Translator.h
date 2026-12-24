@@ -36,6 +36,9 @@ public:
     virtual void text(const Uint16* units, int count) = 0;
     // Press and release a virtual key that is not a character (Enter, Tab...).
     virtual void key(Uint16 vk, bool extended) = 0;
+    // Extend the selection `count` characters to the left of the caret, so that
+    // the text sent next replaces them. `shiftHeld`: the user is holding Shift.
+    virtual void selectLeft(int count, bool shiftHeld) = 0;
     // Deliver everything queued so far, then wait before queueing more.
     virtual void pause(int milliseconds) = 0;
     // Deliver everything queued so far.
@@ -57,6 +60,10 @@ struct TargetApp {
     // With a combining code table (Unicode Compound), one Backspace in this app
     // already removes the base letter together with its mark.
     bool deletesWholeCluster = false;
+    // Replace text by selecting it and typing over the selection, instead of
+    // deleting it with Backspace first. For editors that mishandle a delete
+    // immediately followed by an insert (see vReplaceBySelection).
+    bool replaceBySelection = false;
 };
 
 class Translator {

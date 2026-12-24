@@ -40,6 +40,23 @@ void SendInputSink::key(Uint16 vk, bool extended) {
     push(vk, scan, flags | KEYEVENTF_KEYUP);
 }
 
+void SendInputSink::selectLeft(int count, bool shiftHeld) {
+    WORD shiftScan = (WORD)MapVirtualKeyW(VK_LSHIFT, MAPVK_VK_TO_VSC);
+    WORD leftScan = (WORD)MapVirtualKeyW(VK_LEFT, MAPVK_VK_TO_VSC);
+    // If the user is already holding Shift (typing a capital), use theirs:
+    // pressing and releasing our own would leave Windows believing Shift is up
+    // while their finger is still on it.
+    if (!shiftHeld)
+        push(VK_LSHIFT, shiftScan, 0);
+    for (int i = 0; i < count; i++) {
+        // Extended, or with Num Lock on Shift+Left is read as the numeric pad's 4.
+        push(VK_LEFT, leftScan, KEYEVENTF_EXTENDEDKEY);
+        push(VK_LEFT, leftScan, KEYEVENTF_EXTENDEDKEY | KEYEVENTF_KEYUP);
+    }
+    if (!shiftHeld)
+        push(VK_LSHIFT, shiftScan, KEYEVENTF_KEYUP);
+}
+
 void SendInputSink::flush() {
     if (_queue.empty())
         return;

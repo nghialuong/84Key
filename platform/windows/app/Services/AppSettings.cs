@@ -40,6 +40,7 @@ public sealed class AppSettings : INotifyPropertyChanged
         ["vQuickEndConsonant"] = 0,
         ["vAutoDetectEnglish"] = 1,      // flagship: default ON
         ["vSendKeyStepByStep"] = 0,
+        ["vReplaceBySelection"] = 0,     // diagnostic; not shown in Settings
         ["vSwitchKeyStatus"] = SwitchKey.Default,
     };
 

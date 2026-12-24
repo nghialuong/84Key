@@ -24,6 +24,7 @@ public:
     void backspace() override;
     void text(const Uint16* units, int count) override;
     void key(Uint16 vk, bool extended) override;
+    void selectLeft(int count, bool shiftHeld) override;
     void pause(int milliseconds) override;
     void flush() override;
 

@@ -47,6 +47,9 @@ int vAutoDetectEnglish = 1;
 // pause, instead of one atomic batch. Escape hatch for apps that mishandle a
 // burst.
 int vSendKeyStepByStep = 0;
+// Replace by selecting and typing over, in every application, on top of the
+// applications 84Key already does it for. Diagnostic; not shown in Settings.
+int vReplaceBySelection = 0;
 // Pace corrections in web browsers (empty-char prefix + spaced backspaces).
 // Off by default on Windows: SendInput delivers a batch atomically, so the
 // macOS race this works around has not been observed here. Turned on per

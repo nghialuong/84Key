@@ -7,9 +7,9 @@
 //  host actually ships (key84::Translator), with a sink that applies the edits
 //  to a text buffer the way an edit control would.
 //
-//  Every case is typed four times: default batch sending, step-by-step sending,
-//  the paced browser path, and the autocomplete workaround. The text on screen
-//  must be identical in all four, so a sending strategy can never change what
+//  Every case is typed five times: default batch sending, step-by-step sending,
+//  the paced browser path, the autocomplete workaround, and select-and-overwrite.
+//  The text on screen must be identical in all five, so a sending strategy can never change what
 //  is typed, only how it is delivered.
 //
 //  The translator has no Windows dependency, so this builds and runs on every
@@ -48,6 +48,8 @@ public:
     void key(Uint16 vk, bool) override {
         if (vk == KEY_DELETE) backspace();
     }
+    // Text typed next replaces the selection: same effect as deleting it.
+    void selectLeft(int count, bool) override { for (int i = 0; i < count; i++) backspace(); }
     void pause(int) override {}
     void flush() override { flushes++; }
 };
@@ -117,13 +119,15 @@ struct Mode {
     const char* name;
     int stepByStep, webEditor, fixRecommend;
     bool browser;
+    bool selectOverwrite;
 };
 
 const Mode kModes[] = {
-    {"batch",        0, 0, 0, false},
-    {"step-by-step", 1, 0, 0, false},
-    {"paced-browser",0, 1, 0, true},
-    {"autocomplete", 0, 0, 1, false},
+    {"batch",            0, 0, 0, false, false},
+    {"step-by-step",     1, 0, 0, false, false},
+    {"paced-browser",    0, 1, 0, true,  false},
+    {"autocomplete",     0, 0, 1, false, false},
+    {"select-overwrite", 0, 0, 0, false, true},
 };
 
 int g_pass = 0, g_fail = 0, g_skipped = 0;
@@ -135,6 +139,7 @@ void expectTyped(const string& where, const string& keys, const string& expected
         vFixRecommendBrowser = mode.fixRecommend;
         key84::TargetApp app;
         app.browser = mode.browser;
+        app.replaceBySelection = mode.selectOverwrite;
         string got = rstrip(typeKeys(keys, app));
         if (got == expected) {
             g_pass++;
