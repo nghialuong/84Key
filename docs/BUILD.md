@@ -22,6 +22,10 @@ the gate used in CI. For the full testing story — including drop-in article
 fixtures (`core/tests/cases/*.txt`) and the live end-to-end check — see
 [`TESTING.md`](TESTING.md).
 
+## Windows app
+
+See [`WINDOWS.md`](WINDOWS.md) for the native host, the WPF app and their tests.
+
 ## macOS app
 
 ```sh

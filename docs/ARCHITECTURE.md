@@ -18,8 +18,13 @@ platform/macos/
             EngineGlobals.cpp (engine option globals)
   Bridge/   Key84-Bridging-Header.h (exposes InputController to Swift)
   project.yml  XcodeGen spec -> 84Key.xcodeproj
+platform/windows/
+  native/   C++: Key84Native.dll (keyboard hook, SendInput, C interface)
+  app/      C#/WPF: tray app, Settings, first-run welcome
 tools/      gen_dict.py (dictionary generator)
 ```
+
+The Windows host is described in [`WINDOWS.md`](WINDOWS.md).
 
 ## The engine (`core/engine`)
 

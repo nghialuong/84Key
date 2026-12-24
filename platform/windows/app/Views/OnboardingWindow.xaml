@@ -1,0 +1,75 @@
+<ui:FluentWindow x:Class="Key84.Views.OnboardingWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 xmlns:c="clr-namespace:Key84.Controls"
+                 Title="Chào mừng đến với 84Key"
+                 Width="620" SizeToContent="Height" ResizeMode="NoResize"
+                 WindowStartupLocation="CenterScreen"
+                 ExtendsContentIntoTitleBar="True"
+                 WindowBackdropType="Mica"
+                 WindowCornerPreference="Round">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ui:TitleBar Grid.Row="0" Title="84Key" ShowMaximize="False" ShowMinimize="False">
+            <ui:TitleBar.Icon>
+                <ui:ImageIcon Source="/Assets/app-256.png" />
+            </ui:TitleBar.Icon>
+        </ui:TitleBar>
+
+        <StackPanel Grid.Row="1" Margin="32,8,32,28">
+            <StackPanel Orientation="Horizontal">
+                <Image Source="/Assets/app-256.png" Width="56" Height="56" RenderOptions.BitmapScalingMode="HighQuality" />
+                <StackPanel Margin="16,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="Chào mừng đến với 84Key" FontSize="22" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                    <TextBlock Text="Bộ gõ tiếng Việt cho Windows" Style="{StaticResource ValueText}" Margin="0,2,0,0" />
+                </StackPanel>
+            </StackPanel>
+
+            <StackPanel x:Name="StatusPanel">
+                <TextBlock Margin="0,20,0,12" FontSize="14" TextWrapping="Wrap"
+                           Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                           Text="{Binding WelcomeText}" />
+                <ui:InfoBar Margin="0,0,0,8" IsClosable="False" Severity="Error"
+                            Title="84Key chưa hoạt động"
+                            Message="{Binding EngineError}"
+                            IsOpen="{Binding HasEngineError, Mode=OneWay}" />
+                <ui:InfoBar Margin="0,0,0,8" IsClosable="False" Severity="Warning"
+                            Title="Tự động nhận diện tiếng Anh tạm tắt"
+                            Message="{Binding EngineWarning}"
+                            IsOpen="{Binding HasEngineWarning, Mode=OneWay}" />
+                <ui:InfoBar Margin="0,0,0,8" IsClosable="False" Severity="Warning"
+                            Title="Có bộ gõ khác đang hoạt động"
+                            Message="{Binding ConflictMessage}"
+                            IsOpen="{Binding HasConflict, Mode=OneWay}" />
+                <ui:HyperlinkButton Margin="0,-4,0,8" Padding="0" Content="Mở cài đặt ngôn ngữ của Windows"
+                                    NavigateUri="ms-settings:regionlanguage"
+                                    Visibility="{Binding WindowsKeyboardConflict, Converter={StaticResource BoolToVisibility}}" />
+            </StackPanel>
+
+            <c:SettingCard Title="Chuyển Việt/Anh"
+                           Description="Nhấn phím tắt, hoặc bấm biểu tượng V/E ở khay hệ thống (cạnh đồng hồ).">
+                <TextBlock Style="{StaticResource ValueText}" Text="{Binding SwitchKeyText}" />
+            </c:SettingCard>
+            <c:SettingCard Title="Tự động nhận diện tiếng Anh" IsEnabled="{Binding IsTelex}"
+                           Description="Gõ “code”, “project” mà không cần chuyển sang tiếng Anh. Chỉ áp dụng cho kiểu gõ Telex.">
+                <ui:ToggleSwitch IsChecked="{Binding AutoDetectEnglish}" AutomationProperties.Name="Tự động nhận diện tiếng Anh" />
+            </c:SettingCard>
+            <c:SettingCard Title="Khởi động 84Key khi đăng nhập"
+                           Description="Luôn sẵn sàng sau khi mở máy.">
+                <ui:ToggleSwitch IsChecked="{Binding RunOnStartup}" AutomationProperties.Name="Khởi động 84Key khi đăng nhập" />
+            </c:SettingCard>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+                <ui:Button Content="Mở Cài đặt" Click="OnOpenSettings" />
+                <ui:Button x:Name="DoneButton" Margin="8,0,0,0" Content="{Binding WelcomeButton}" Appearance="Primary"
+                           IsDefault="True" IsCancel="True" Click="OnDone" />
+            </StackPanel>
+        </StackPanel>
+    </Grid>
+</ui:FluentWindow>

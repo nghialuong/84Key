@@ -1,0 +1,53 @@
+<Page x:Class="Key84.Views.Pages.OverviewPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      xmlns:c="clr-namespace:Key84.Controls"
+      Title="Tổng quan">
+    <StackPanel Style="{StaticResource PageRoot}">
+        <TextBlock Style="{StaticResource PageTitle}" Text="Tổng quan" />
+        <TextBlock Style="{StaticResource PageSubtitle}" Text="Trạng thái 84Key và các tuỳ chọn quan trọng nhất." />
+
+        <!-- Things in the way of typing, most serious first. Shown only when true. -->
+        <StackPanel x:Name="StatusPanel">
+            <ui:InfoBar Margin="0,8,0,0" IsClosable="False" Severity="Error"
+                        Title="84Key chưa hoạt động"
+                        Message="{Binding EngineError}"
+                        IsOpen="{Binding HasEngineError, Mode=OneWay}" />
+            <ui:Button Margin="0,6,0,0" Content="Khởi động lại 84Key" Appearance="Primary" Click="OnRestart"
+                       Visibility="{Binding HasEngineError, Converter={StaticResource BoolToVisibility}}" />
+            <ui:InfoBar Margin="0,8,0,0" IsClosable="False" Severity="Warning"
+                        Title="Tự động nhận diện tiếng Anh tạm tắt"
+                        Message="{Binding EngineWarning}"
+                        IsOpen="{Binding HasEngineWarning, Mode=OneWay}" />
+            <ui:InfoBar Margin="0,8,0,0" IsClosable="False" Severity="Warning"
+                        Title="Có bộ gõ khác đang hoạt động"
+                        Message="{Binding ConflictMessage}"
+                        IsOpen="{Binding HasConflict, Mode=OneWay}" />
+            <ui:HyperlinkButton Margin="0,4,0,0" Padding="0" Content="Mở cài đặt ngôn ngữ của Windows"
+                                NavigateUri="ms-settings:regionlanguage"
+                                Visibility="{Binding WindowsKeyboardConflict, Converter={StaticResource BoolToVisibility}}" />
+
+            <TextBlock Style="{StaticResource SectionHeader}" Text="Trạng thái" />
+            <c:SettingCard Title="84Key" Description="{Binding LanguageTitle}">
+                <ui:Button Content="{Binding ToggleLabel}" Click="OnToggleLanguage" MinWidth="170"
+                           IsEnabled="{Binding IsWorking}" />
+            </c:SettingCard>
+        </StackPanel>
+        <c:SettingCard Title="Phím tắt chuyển Việt/Anh" Description="{Binding SwitchKeyText}">
+            <ui:Button Content="Đổi phím tắt" Click="OnChangeShortcut" MinWidth="170" />
+        </c:SettingCard>
+
+        <TextBlock Style="{StaticResource SectionHeader}" Text="Cài đặt nhanh" />
+        <c:SettingCard Title="Tự động nhận diện tiếng Anh" IsEnabled="{Binding IsTelex}"
+                       Description="Gõ từ tiếng Anh mà không cần chuyển sang tiếng Anh. Chỉ áp dụng cho kiểu gõ Telex.">
+            <ui:ToggleSwitch IsChecked="{Binding AutoDetectEnglish}" AutomationProperties.Name="Tự động nhận diện tiếng Anh" />
+        </c:SettingCard>
+        <c:SettingCard Title="Phím chuyển thông minh" Description="Ghi nhớ Việt/Anh theo từng ứng dụng.">
+            <ui:ToggleSwitch IsChecked="{Binding SmartSwitchKey}" AutomationProperties.Name="Phím chuyển thông minh" />
+        </c:SettingCard>
+        <c:SettingCard Title="Khởi động 84Key khi đăng nhập">
+            <ui:ToggleSwitch IsChecked="{Binding RunOnStartup}" AutomationProperties.Name="Khởi động 84Key khi đăng nhập" />
+        </c:SettingCard>
+    </StackPanel>
+</Page>

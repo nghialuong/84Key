@@ -30,8 +30,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { arch: x64,   runner: windows-latest }
-          - { arch: ARM64, runner: windows-11-arm }
+          - { arch: x64,   rid: win-x64,   runner: windows-latest }
+          - { arch: ARM64, rid: win-arm64, runner: windows-11-arm }
     steps:
       - uses: actions/checkout@v4
       # platform/windows/CMakeLists.txt pulls in core/ as a subdirectory, so one
@@ -64,11 +64,52 @@ jobs:
           if grep -q "Not Run\|\*\*\*Skipped" ctest.log; then
             echo "::warning title=hook_test skipped::No interactive desktop on this runner; the keyboard hook was NOT exercised."
           fi
-      - name: Upload Key84Native.dll
+      # ---- The WPF app on top of the native host --------------------------
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: App unit tests
+        shell: pwsh
+        env:
+          # Makes the native-contract tests fail, not skip, if the DLL is absent.
+          KEY84_REQUIRE_NATIVE: "1"
+        run: >
+          dotnet test platform/windows/app.tests -c Release
+          -p:Key84NativeDll="$PWD/build/windows/Release/Key84Native.dll"
+      - name: Publish the app (self-contained, ${{ matrix.rid }})
+        shell: pwsh
+        run: >
+          dotnet publish platform/windows/app -c Release -r ${{ matrix.rid }}
+          -p:Key84NativeDll="$PWD/build/windows/Release/Key84Native.dll"
+          -o out/84Key-${{ matrix.rid }}
+      # Start the published app in screenshot mode: every page and state, light
+      # and dark. It proves the app starts and the engine loads on a machine
+      # that has never seen it, and the pictures are how the UI gets reviewed.
+      # Needs an interactive desktop, which only the x64 runner provides.
+      - name: Render every screen
+        if: matrix.arch == 'x64'
+        shell: pwsh
+        run: |
+          $env:KEY84_DATA_DIR = "$PWD/out/render-data"
+          $p = Start-Process -FilePath "out/84Key-${{ matrix.rid }}/Key84.exe" -ArgumentList "--render", "$PWD/out/screens" -Wait -PassThru
+          if (Test-Path out/screens/render.log) { Get-Content out/screens/render.log }
+          if (Test-Path out/screens/render-error.txt) { Get-Content out/screens/render-error.txt }
+          if ($p.ExitCode -ne 0) { throw "render mode exited with $($p.ExitCode)" }
+          $count = (Get-ChildItem out/screens -Filter *.png).Count
+          if ($count -lt 30) { throw "only $count screenshots were written" }
+          if (-not (Select-String -Path out/screens/render.log -Pattern "engine running: True" -Quiet)) { throw "the engine did not start inside the app" }
+      - name: Upload screenshots
+        if: always() && matrix.arch == 'x64'
         uses: actions/upload-artifact@v4
         with:
-          name: Key84Native-${{ matrix.arch }}
-          path: build/windows/Release/Key84Native.dll
+          name: screens-${{ matrix.arch }}
+          path: out/screens
+          if-no-files-found: warn
+      - name: Upload the app
+        uses: actions/upload-artifact@v4
+        with:
+          name: 84Key-${{ matrix.rid }}
+          path: out/84Key-${{ matrix.rid }}
           if-no-files-found: error
 
   macos-app:

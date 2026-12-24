@@ -53,3 +53,8 @@ core/tests/cases/test_1.txt
 
 # AI debate transcripts (local only)
 debates/
+
+# --- .NET (platform/windows/app) ---
+bin/
+obj/
+out/
