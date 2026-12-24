@@ -58,7 +58,9 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          ctest --test-dir build/windows -C Release --output-on-failure | tee ctest.log
+          # -V: keep the hook statistics (slowest callback, reinstall count) in
+          # the log of a passing run too; they are how a drift shows up early.
+          ctest --test-dir build/windows -C Release -V | tee ctest.log
           if grep -q "Not Run\|\*\*\*Skipped" ctest.log; then
             echo "::warning title=hook_test skipped::No interactive desktop on this runner; the keyboard hook was NOT exercised."
           fi
