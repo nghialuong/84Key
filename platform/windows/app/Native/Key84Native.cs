@@ -66,7 +66,7 @@ internal static partial class Key84Native
         public ulong KeysSeen;
         public ulong KeysTransformed;
         public uint SlowestCallbackUs;
-        public uint Reserved;
+        public uint KeysRaced;
     }
 
     [LibraryImport(Dll, EntryPoint = "key84_get_stats")]

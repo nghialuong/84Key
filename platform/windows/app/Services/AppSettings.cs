@@ -40,6 +40,7 @@ public sealed class AppSettings : INotifyPropertyChanged
         ["vQuickEndConsonant"] = 0,
         ["vAutoDetectEnglish"] = 1,      // flagship: default ON
         ["vSendKeyStepByStep"] = 0,
+        ["vInjectInsideHook"] = 0,       // diagnostic escape hatch; not shown in Settings
         ["vSwitchKeyStatus"] = SwitchKey.Default,
     };
 

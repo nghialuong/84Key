@@ -33,7 +33,7 @@ extern int vFixRecommendBrowser, vUseMacro, vUseMacroInEnglishMode, vAutoCapsMac
 extern int vUseSmartSwitchKey, vUpperCaseFirstChar, vTempOffSpelling, vAllowConsonantZFWJ;
 extern int vQuickStartConsonant, vQuickEndConsonant, vRememberCode, vOtherLanguage;
 extern int vTempOffOpenKey, vAutoDetectEnglish;
-extern int vSendKeyStepByStep, vFixWebContentEditor;
+extern int vSendKeyStepByStep, vFixWebContentEditor, vInjectInsideHook;
 
 namespace {
 
@@ -42,6 +42,8 @@ using namespace key84;
 const UINT WM_KEY84_NEW_SESSION = WM_APP + 1;
 const UINT WM_KEY84_REFRESH_FOREGROUND = WM_APP + 2;
 const UINT WM_KEY84_RESET = WM_APP + 3;
+const UINT WM_KEY84_SEND = WM_APP + 4;
+const UINT WM_KEY84_BARRIER = WM_APP + 5;
 
 const UINT kWatchdogPeriodMs = 2000;
 // Input the hooks have not seen for this long means the hooks are gone.
@@ -79,6 +81,7 @@ struct Host {
     DWORD threadId = 0;
     HANDLE startedEvent = NULL;
     HANDLE resetEvent = NULL;
+    HANDLE barrierEvent = NULL;
     std::atomic<bool> running{false};
     std::atomic<bool> switchKeyCapture{false};
     std::atomic<int> state{0};
@@ -89,6 +92,7 @@ struct Host {
     std::atomic<uint32_t> hookReinstalls{0};
     std::atomic<uint64_t> keysSeen{0};
     std::atomic<uint64_t> keysTransformed{0};
+    std::atomic<uint64_t> keysRaced{0};
     std::atomic<uint32_t> slowestCallbackUs{0};
 
     // Guards the fields below and the engine's smart-switch table.
@@ -267,10 +271,34 @@ bool handleKey(const KBDLLHOOKSTRUCT* event, bool down) {
     TargetApp app;
     app.browser = g.foreground.browser;
 
+    // A correction for an earlier key is still parked (or going out right
+    // now), and this key is already ahead of it in the system's input stream:
+    // it was typed in the instant between our callback returning and the
+    // correction being sent. Letting it through would put it in front of the
+    // correction. So send what is parked, take this key out of the stream, and
+    // put its result back in behind: the correction, or the key itself.
+    bool raced = g.sink.hasPending();
+    if (raced) {
+        g.keysRaced++;
+        g.sink.sendPending();
+    }
+
+    // Normally the events are only parked here and sent right after this
+    // callback returns (see SendInputSink::setDeferring for why).
+    g.sink.setDeferring(!raced && vInjectInsideHook == 0);
     bool consumed = g.translator.keyDown(press, app);
-    if (consumed)
+    g.sink.setDeferring(false);
+
+    if (consumed) {
         g.keysTransformed++;
-    return consumed;
+        return true;
+    }
+    if (raced) {
+        g.sink.key(press.vk, press.extended);
+        g.sink.flush();
+        return true;
+    }
+    return false;
 }
 
 LRESULT CALLBACK keyboardProc(int code, WPARAM wParam, LPARAM lParam) {
@@ -371,6 +399,7 @@ DWORD WINAPI hookThread(LPVOID) {
     PeekMessageW(&message, NULL, WM_USER, WM_USER, PM_NOREMOVE);
 
     g.translator.init();
+    g.sink.setWake([] { PostThreadMessageW(GetCurrentThreadId(), WM_KEY84_SEND, 0, 0); });
     bool installed = installHooks();
     if (installed) {
         g.foregroundHook = SetWinEventHook(EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_FOREGROUND, NULL,
@@ -393,6 +422,17 @@ DWORD WINAPI hookThread(LPVOID) {
             }
             if (message.message == WM_KEY84_REFRESH_FOREGROUND) {
                 refreshForeground(GetForegroundWindow());
+                continue;
+            }
+            if (message.message == WM_KEY84_SEND) {
+                g.sink.sendPending();
+                continue;
+            }
+            if (message.message == WM_KEY84_BARRIER) {
+                // Posted messages are handled in order, so every correction
+                // parked before this was posted has been sent by now.
+                g.sink.sendPending();
+                SetEvent(g.barrierEvent);
                 continue;
             }
             if (message.message == WM_KEY84_RESET) {
@@ -429,6 +469,7 @@ const Option kOptions[] = {
     {"vAllowConsonantZFWJ", &vAllowConsonantZFWJ}, {"vQuickStartConsonant", &vQuickStartConsonant},
     {"vQuickEndConsonant", &vQuickEndConsonant}, {"vAutoDetectEnglish", &vAutoDetectEnglish},
     {"vSendKeyStepByStep", &vSendKeyStepByStep}, {"vFixWebContentEditor", &vFixWebContentEditor},
+    {"vInjectInsideHook", &vInjectInsideHook},
 };
 
 int* findOption(const char* name) {
@@ -493,6 +534,8 @@ KEY84_API int key84_start(void) {
         g.startedEvent = CreateEventW(NULL, TRUE, FALSE, NULL);
     if (!g.resetEvent)
         g.resetEvent = CreateEventW(NULL, FALSE, FALSE, NULL);
+    if (!g.barrierEvent)
+        g.barrierEvent = CreateEventW(NULL, FALSE, FALSE, NULL);
     ResetEvent(g.startedEvent);
 
     g.thread = CreateThread(NULL, 0, hookThread, NULL, 0, &g.threadId);
@@ -525,6 +568,14 @@ KEY84_API void key84_reset_session(void) {
     ResetEvent(g.resetEvent);
     if (PostThreadMessageW(g.threadId, WM_KEY84_RESET, 0, 0))
         WaitForSingleObject(g.resetEvent, 2000);
+}
+
+KEY84_API void key84_flush(void) {
+    if (!g.running.load() || !g.threadId || !g.barrierEvent)
+        return;
+    ResetEvent(g.barrierEvent);
+    if (PostThreadMessageW(g.threadId, WM_KEY84_BARRIER, 0, 0))
+        WaitForSingleObject(g.barrierEvent, 2000);
 }
 
 KEY84_API int key84_set_option(const char* name, int value) {
@@ -615,7 +666,7 @@ KEY84_API void key84_get_stats(key84_stats* stats) {
     stats->keysSeen = g.keysSeen.load();
     stats->keysTransformed = g.keysTransformed.load();
     stats->slowestCallbackUs = g.slowestCallbackUs.load();
-    stats->reserved = 0;
+    stats->keysRaced = (uint32_t)g.keysRaced.load();
 }
 
 } // extern "C"

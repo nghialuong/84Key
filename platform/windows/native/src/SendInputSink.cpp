@@ -40,23 +40,18 @@ void SendInputSink::key(Uint16 vk, bool extended) {
     push(vk, scan, flags | KEYEVENTF_KEYUP);
 }
 
-void SendInputSink::flush() {
-    if (_queue.empty())
-        return;
-    SendInput((UINT)_queue.size(), _queue.data(), sizeof(INPUT));
-    _queue.clear();
+void SendInputSink::send(std::vector<INPUT>& events) {
+    if (!events.empty())
+        SendInput((UINT)events.size(), events.data(), sizeof(INPUT));
 }
 
-void SendInputSink::pause(int milliseconds) {
-    flush();
+void SendInputSink::wait(int milliseconds) {
     if (milliseconds <= 0)
         return;
     // Not Sleep(): at the default timer resolution it rounds a 2 ms gap up to
-    // about 15 ms, and a correction is a dozen such gaps, all spent inside the
-    // hook callback. That is slow enough to see while typing, and close enough
-    // to LowLevelHooksTimeout for Windows to drop the hook. The gaps are a few
-    // milliseconds, so wait them out against the performance counter, giving up
-    // the rest of the time slice on each turn.
+    // about 15 ms, and a paced correction is a dozen such gaps. The gaps are a
+    // few milliseconds, so wait them out against the performance counter,
+    // giving up the rest of the time slice on each turn.
     LARGE_INTEGER frequency, start, now;
     QueryPerformanceFrequency(&frequency);
     QueryPerformanceCounter(&start);
@@ -65,6 +60,46 @@ void SendInputSink::pause(int milliseconds) {
         SwitchToThread();
         QueryPerformanceCounter(&now);
     } while (now.QuadPart - start.QuadPart < ticks);
+}
+
+void SendInputSink::flush() {
+    if (_queue.empty())
+        return;
+    if (_deferring) {
+        Batch batch;
+        batch.events.swap(_queue);
+        _pending.push_back(std::move(batch));
+        if (_wake)
+            _wake();
+        return;
+    }
+    send(_queue);
+    _queue.clear();
+}
+
+void SendInputSink::pause(int milliseconds) {
+    if (_deferring) {
+        if (!_queue.empty()) {
+            flush();
+            _pending.back().waitAfterMs = milliseconds;
+        } else if (!_pending.empty()) {
+            _pending.back().waitAfterMs += milliseconds;
+        }
+        return;
+    }
+    flush();
+    wait(milliseconds);
+}
+
+void SendInputSink::sendPending() {
+    while (!_pending.empty()) {
+        Batch batch = std::move(_pending.front());
+        _pending.pop_front();
+        _sending = true;
+        send(batch.events);
+        _sending = false;
+        wait(batch.waitAfterMs);
+    }
 }
 
 } // namespace key84

@@ -98,6 +98,9 @@ void send(std::vector<INPUT>& inputs) {
 
 // Wait until everything typed so far has reached the edit control.
 bool settle() {
+    // First let 84Key send any correction it has parked for after the hook
+    // callback; otherwise the sentinel, which the hook ignores, would overtake it.
+    key84_flush();
     g_sentinelSeen = false;
     std::vector<INPUT> inputs;
     pushKey(inputs, kSentinelKey, false, KEY84_INJECTED_MARKER);
@@ -370,8 +373,8 @@ void runHostChecks() {
     key84_stats stats;
     stats.structSize = sizeof stats;
     key84_get_stats(&stats);
-    printf("  keys seen %llu, transformed %llu, slowest callback %u us, hook reinstalls %u\n",
-           (unsigned long long)stats.keysSeen, (unsigned long long)stats.keysTransformed,
+    printf("  keys seen %llu, transformed %llu, raced %u, slowest callback %u us, hook reinstalls %u\n",
+           (unsigned long long)stats.keysSeen, (unsigned long long)stats.keysTransformed, stats.keysRaced,
            stats.slowestCallbackUs, stats.hookReinstalls);
     check(stats.keysSeen > 0 && stats.keysTransformed > 0, "the hook counted the keys it handled");
     check(stats.hookReinstalls == 0, "the hook was never dropped");

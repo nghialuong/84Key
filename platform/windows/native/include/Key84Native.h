@@ -49,6 +49,13 @@ KEY84_API int key84_is_running(void);
 // not running).
 KEY84_API void key84_reset_session(void);
 
+// Return once every correction 84Key has already decided on has been handed to
+// Windows. Corrections are sent just after the keyboard hook returns rather
+// than inside it, so "the key was processed" and "its correction is on its way"
+// are not the same instant; a caller that types and then reads the result (a
+// test) needs this in between.
+KEY84_API void key84_flush(void);
+
 // 84Key stamps this value into dwExtraInfo of every key event it injects and
 // ignores injected events that carry it. Other software that injects keys does
 // not use it, so its input is still typed as Vietnamese.
@@ -120,7 +127,7 @@ typedef struct key84_stats {
     uint64_t keysSeen;            // key-down events that reached the hook
     uint64_t keysTransformed;     // of those, how many 84Key replaced
     uint32_t slowestCallbackUs;   // longest hook callback, microseconds
-    uint32_t reserved;
+    uint32_t keysRaced;           // keys typed while a correction was still on its way out
 } key84_stats;
 
 KEY84_API void key84_get_stats(key84_stats* stats);

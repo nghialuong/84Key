@@ -47,6 +47,10 @@ int vAutoDetectEnglish = 1;
 // pause, instead of one atomic batch. Escape hatch for apps that mishandle a
 // burst.
 int vSendKeyStepByStep = 0;
+// Send corrections from inside the keyboard hook callback, as 84Key did before
+// 0.1.0-beta.2, instead of right after it returns. Escape hatch in case some
+// application turns out to need the old timing. Not shown in Settings.
+int vInjectInsideHook = 0;
 // Pace corrections in web browsers (empty-char prefix + spaced backspaces).
 // Off by default on Windows: SendInput delivers a batch atomically, so the
 // macOS race this works around has not been observed here. Turned on per
