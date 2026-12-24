@@ -49,8 +49,22 @@ void SendInputSink::flush() {
 
 void SendInputSink::pause(int milliseconds) {
     flush();
-    if (milliseconds > 0)
-        Sleep((DWORD)milliseconds);
+    if (milliseconds <= 0)
+        return;
+    // Not Sleep(): at the default timer resolution it rounds a 2 ms gap up to
+    // about 15 ms, and a correction is a dozen such gaps, all spent inside the
+    // hook callback. That is slow enough to see while typing, and close enough
+    // to LowLevelHooksTimeout for Windows to drop the hook. The gaps are a few
+    // milliseconds, so wait them out against the performance counter, giving up
+    // the rest of the time slice on each turn.
+    LARGE_INTEGER frequency, start, now;
+    QueryPerformanceFrequency(&frequency);
+    QueryPerformanceCounter(&start);
+    LONGLONG ticks = (frequency.QuadPart * milliseconds) / 1000;
+    do {
+        SwitchToThread();
+        QueryPerformanceCounter(&now);
+    } while (now.QuadPart - start.QuadPart < ticks);
 }
 
 } // namespace key84
