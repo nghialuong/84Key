@@ -15,28 +15,61 @@ jobs:
         run: c++ --version
       - name: Build and run the engine + English-detection harness
         run: bash core/tests/run_tests.sh
+      # The Windows host's output translator has no Windows dependency; running
+      # its fixture test here catches a typing regression without a Windows VM.
+      - name: Windows output translator (portable part)
+        run: |
+          cmake -S platform/windows -B build/windows -DCMAKE_BUILD_TYPE=Release
+          cmake --build build/windows --target translator_test
+          ctest --test-dir build/windows -R translator_test --output-on-failure
 
-  engine-tests-windows:
-    name: Core engine tests (MSVC)
-    runs-on: windows-latest
+  windows-host:
+    name: Windows host + engine tests (MSVC, ${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x64,   runner: windows-latest }
+          - { arch: ARM64, runner: windows-11-arm }
     steps:
       - uses: actions/checkout@v4
-      # The engine has only ever been compiled by clang/gcc, where wchar_t is
-      # 32-bit and <cwctype>/<algorithm> arrive transitively through libc++.
-      # MSVC differs on both counts and decodes the suite's UTF-8 Vietnamese
-      # literals by codepage unless told otherwise (core/CMakeLists.txt passes
-      # /utf-8). Running the same 214-case oracle here is what makes the
-      # Windows port's engine layer trustworthy rather than merely compiling.
+      # platform/windows/CMakeLists.txt pulls in core/ as a subdirectory, so one
+      # build covers the engine oracle and the Windows host on top of it.
+      #
+      # The engine was only ever compiled by clang/gcc, where wchar_t is 32-bit
+      # and <cwctype>/<algorithm> arrive transitively through libc++. MSVC
+      # differs on both counts and decodes the suite's UTF-8 Vietnamese literals
+      # by codepage unless told otherwise (core/CMakeLists.txt passes /utf-8).
       # KEY84_REQUIRE_MSVC makes configuration fail outright if the toolchain
-      # resolved to anything but MSVC. Without it this job could go green on a
-      # fallback compiler while testing nothing the Linux job does not already
-      # cover — the exact failure mode the whole task exists to rule out.
-      - name: Configure (MSVC, x64)
-        run: cmake -S core -B build/core -A x64 -DKEY84_REQUIRE_MSVC=ON
+      # resolved to anything but MSVC; without it this job could go green on a
+      # fallback compiler while proving nothing about the Windows build.
+      - name: Configure (MSVC, ${{ matrix.arch }})
+        run: cmake -S platform/windows -B build/windows -A ${{ matrix.arch }} -DKEY84_REQUIRE_MSVC=ON
       - name: Build
-        run: cmake --build build/core --config Release
-      - name: Run the engine + English-detection harness
-        run: ctest --test-dir build/core -C Release --output-on-failure
+        run: cmake --build build/windows --config Release
+      # engine_test + typing_sim_test: the engine oracle.
+      # translator_test: the fixture corpus through the Windows output code.
+      # hook_test: the same corpus typed into a real EDIT control through the
+      #   real keyboard hook. It reports "skipped" if the runner gives it no
+      #   interactive desktop; the step below turns that into a visible notice
+      #   so a skip is never mistaken for a pass.
+      - name: Test
+        shell: bash
+        run: |
+          set -o pipefail
+          # -V: keep the hook statistics (slowest callback, reinstall count) in
+          # the log of a passing run too; they are how a drift shows up early.
+          ctest --test-dir build/windows -C Release -V | tee ctest.log
+          if grep -q "Not Run\|\*\*\*Skipped" ctest.log; then
+            echo "::warning title=hook_test skipped::No interactive desktop on this runner; the keyboard hook was NOT exercised."
+          fi
+      - name: Upload Key84Native.dll
+        uses: actions/upload-artifact@v4
+        with:
+          name: Key84Native-${{ matrix.arch }}
+          path: build/windows/Release/Key84Native.dll
+          if-no-files-found: error
 
   macos-app:
     name: Build macOS app
